@@ -1,0 +1,1190 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>イーグルス守備作戦盤</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* Layout: 磁石の作戦盤（フィールド）が主役。広い画面では左に盤、右に状況説明と9人の役割表。狭い画面では縦に積む */
+:root{
+  --bg:#EDF1EC; --surface:#FFFFFF; --ink:#15201A; --muted:#566659; --line:#D2DBD3;
+  --accent:#1B6A40; --accent-ink:#FFFFFF; --accent-soft:#DCEBDF;
+  --grass:#2F7A4C; --grass2:#2B7046; --foul:#22593A; --dirt:#BC8A5B; --dirt-edge:#A3744A; --chalk:#F7F8F3;
+  --r-field:#E2552F; --r-cut:#F4C430; --r-trail:#F9E7A6; --r-cover:#2D6CD2; --r-backup:#8656CF; --r-charge:#159A92; --r-decoy:#F29BC0; --r-stay:#BAC4BC;
+  --f-display:"Dela Gothic One","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1511; --surface:#16211A; --ink:#E4ECE5; --muted:#9BAC9F; --line:#2A3A2F;
+  --accent:#63C690; --accent-ink:#0E1511; --accent-soft:#1D3527; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0E1511; --surface:#16211A; --ink:#E4ECE5; --muted:#9BAC9F; --line:#2A3A2F;
+  --accent:#63C690; --accent-ink:#0E1511; --accent-soft:#1D3527; color-scheme:dark }
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font-size:15px}
+img{max-width:100%}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1120px;margin:0 auto}
+header{display:grid;gap:4px;margin-bottom:18px}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.14em;color:var(--muted);font-weight:700}
+h1{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(26px,5vw,38px);line-height:1.2;text-wrap:balance}
+.lead{margin:0;color:var(--muted);max-width:60ch}
+
+.grid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+  .board-col{position:sticky;top:12px}}
+.board-col,.info-col{min-width:0;display:grid;gap:12px}
+
+.mode{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-bottom:2px solid var(--line)}
+.mode button{font:inherit;font-weight:700;font-size:15px;border:0;background:transparent;color:var(--muted);padding:8px 4px 10px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.mode button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.board.try svg{touch-action:none}
+.board.try .magnet{cursor:grab}
+.tryctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ghostbtn{font:inherit;font-size:14px;font-weight:700;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer}
+.ghostbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.score{margin:0;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.score .g{color:var(--accent)}
+.mark{font-weight:700;font-size:13px;margin-left:auto}
+.cat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cat button{font:inherit;font-family:var(--f-display);font-size:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 4px;cursor:pointer;line-height:1.3}
+.cat button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot.sq{border-radius:4px;background:#1F2733;box-shadow:0 0 0 1px var(--muted)}
+.chips button.eg{border-style:dashed}
+.chips button.eg[aria-pressed="true"]{border-style:solid}
+.tag{display:inline-block;margin:0 0 6px;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--accent-soft);color:var(--ink)}
+.tag.eg{background:var(--r-cut);color:#1b1b12}
+.sumact{margin-top:12px}
+.ed{display:grid;gap:12px}
+.ed h3{margin:8px 0 0;font-size:15px}
+.ed label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
+.ed input,.ed select,.ed textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;min-width:0}
+.ed textarea{resize:vertical;line-height:1.55}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.edrow{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start}
+.edrow[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.edrow .f{display:grid;gap:6px;min-width:0}
+.edrow .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.edrow select{width:auto;padding:4px 8px;font-size:14px}
+.edrow textarea{font-size:14px;padding:6px 8px}
+.edlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.edlist li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.edlist .nm{font-weight:700;flex:1;min-width:0}
+.edlist small{color:var(--muted);display:block;font-weight:400}
+.small{font-size:13px;padding:6px 10px}
+.status{margin:0;font-size:13.5px;font-weight:700;color:var(--muted)}
+.status.ok{color:var(--accent)}
+.status.bad{color:var(--r-field)}
+.danger{color:var(--r-field)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{font:inherit;border:0;background:transparent;color:var(--ink);border-radius:9px;padding:8px 4px;cursor:pointer;display:grid;gap:0;line-height:1.3}
+.seg button b{font-size:13.5px}
+.seg button small{font-size:11px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg button[aria-pressed="true"] small{color:var(--accent-ink);opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:inherit;font-weight:700;font-size:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+.chips button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--r-cut);outline-offset:2px}
+
+.board{background:var(--foul);border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 6px #1a4a2f}
+.board svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.magnet{cursor:pointer}
+.magnet text{font-family:var(--f-display);font-size:12.5px;pointer-events:none}
+
+.controls{display:flex;align-items:center;gap:10px}
+.play{font:inherit;font-weight:700;border:0;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:9px 16px;cursor:pointer;white-space:nowrap}
+.speed{font:inherit;font-size:13px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 10px;cursor:pointer;white-space:nowrap}
+#scrub{flex:1;min-width:0;accent-color:var(--accent)}
+.phase{margin:0;font-size:13px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
+.phase span{padding:2px 8px;border-radius:6px;border:1px solid var(--line)}
+.phase span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.callout{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.callout p{margin:0}
+.callout .who{font-weight:700}
+
+.summary{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.summary h2{margin:0 0 4px;font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1.3}
+.summary .to{font-size:13px;color:var(--muted);margin:0 0 8px}
+.summary p{margin:0 0 10px}
+.summary ul{margin:0;padding-left:1.2em;display:grid;gap:4px;font-size:14px}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+
+.roster{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.roster li button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;
+  background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.roster li button:focus-visible{outline:3px solid var(--r-cut);outline-offset:2px}
+.roster li button[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.badge{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:16px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.rhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.rname{font-weight:700}
+.rnum{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pill{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px}
+.rdesc{margin:2px 0 0;font-size:14px;line-height:1.6}
+.note{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">堺イーグルス 守備練習</p>
+    <h1>イーグルス守備作戦盤</h1>
+    <p class="lead">中継・カット、バントシフト、けん制・ピックオフの動きを、再生して確認できます。磁石か下の一覧をタップすると、その選手の動き方が出ます。「自分で動かす」では磁石を置いて答え合わせ、「作戦を作る」ではイーグルス独自のシフトを自由に並べて保存できます。</p>
+  </header>
+
+  <main class="grid">
+    <section class="board-col" aria-label="作戦盤">
+      <div class="cat" id="catSeg"></div>
+      <div class="mode" id="modeSeg">
+        <button type="button" data-m="learn" aria-pressed="true">解説を見る</button>
+        <button type="button" data-m="try" aria-pressed="false">自分で動かす</button>
+        <button type="button" data-m="edit" aria-pressed="false">作戦を作る</button>
+      </div>
+      <div class="seg" id="groupSeg"></div>
+      <div class="chips" id="dirChips"></div>
+      <div class="board" id="board">
+        <svg id="field" viewBox="0 84 440 336" role="img" aria-label="野球場と選手の配置"></svg>
+      </div>
+      <div id="learnCtrl" style="display:grid;gap:12px">
+        <div class="controls">
+          <button class="play" id="playBtn" type="button">▶ 再生</button>
+          <input id="scrub" type="range" min="0" max="1000" value="1000" aria-label="プレーの進み具合">
+          <button class="speed" id="speedBtn" type="button" aria-pressed="false">ゆっくり</button>
+        </div>
+        <p class="phase" id="phase"></p>
+      </div>
+      <div id="tryCtrl" hidden style="display:grid;gap:10px">
+        <div class="tryctrl">
+          <button class="play" id="checkBtn" type="button">答え合わせ</button>
+          <button class="ghostbtn" id="hintBtn" type="button" aria-pressed="false">ヒント：送球ライン</button>
+          <button class="ghostbtn" id="resetBtn" type="button">やり直す</button>
+        </div>
+        <p class="score" id="score"></p>
+      </div>
+      <div id="editCtrl" hidden style="display:grid;gap:10px">
+        <div class="tryctrl">
+          <div class="seg" id="stepSeg" style="grid-template-columns:1fr 1fr;flex:1;min-width:220px">
+            <button type="button" data-s="from" aria-pressed="false"><b>スタート位置</b><small>守備位置・走者のリード</small></button>
+            <button type="button" data-s="to" aria-pressed="true"><b>動いた後</b><small>カバー・中継の位置</small></button>
+          </div>
+          <button class="play" id="edPlay" type="button">▶ 動きを確認</button>
+        </div>
+        <p class="score" id="edHint">磁石・ボール・送球先（◎）・走者を指でドラッグして並べます。</p>
+      </div>
+      <div class="callout" id="callout"></div>
+    </section>
+
+    <section class="info-col" aria-label="解説">
+      <div class="summary" id="sumCard">
+        <span class="tag" id="scTag"></span>
+        <h2 id="scTitle"></h2>
+        <p class="to" id="scTo"></p>
+        <p id="scSummary"></p>
+        <ul id="scPoints"></ul>
+        <div class="sumact"><button class="ghostbtn small" id="scAction" type="button"></button></div>
+      </div>
+      <div class="ed" id="edPanel" hidden>
+        <div class="summary ed" id="edHome">
+          <h2 style="margin:0">イーグルス版の作戦を作る</h2>
+          <p style="margin:0">基本形をコピーして直すか、白紙から並べます。保存した作戦は「解説を見る」「自分で動かす」に★付きで並びます。plays.json をGitHubにアップロードすると、チーム全員の画面に出ます。</p>
+          <div class="tryctrl">
+            <button class="play" id="edCopy" type="button">今の場面をコピーして作る</button>
+            <button class="ghostbtn" id="edBlank" type="button">白紙から作る</button>
+          </div>
+          <p class="status" id="edStatus"></p>
+          <div class="tryctrl">
+            <button class="ghostbtn small" id="edExport" type="button">plays.json を書き出す</button>
+            <label class="ghostbtn small" for="edImport" style="display:inline-block">plays.json を読み込む</label>
+            <input id="edImport" type="file" accept=".json,application/json" hidden>
+          </div>
+          <p class="status" id="edIoMsg"></p>
+          <h3>保存した作戦</h3>
+          <ul class="edlist" id="edList"></ul>
+        </div>
+        <div class="ed" id="edForm" hidden>
+          <div class="summary ed">
+            <div class="row2">
+              <label for="edCat">種類<select id="edCat"></select></label>
+              <label for="edGroup">場面<select id="edGroup"></select></label>
+            </div>
+            <label for="edName">ボタンに出る名前<input id="edName" maxlength="20" placeholder="例：三塁側・イーグルス"></label>
+            <label for="edTitle">タイトル<input id="edTitle" maxlength="60"></label>
+            <label for="edSummary">説明<textarea id="edSummary" rows="3" maxlength="400"></textarea></label>
+            <label for="edPoints">ポイント（1行に1つ）<textarea id="edPoints" rows="4"></textarea></label>
+            <div class="tryctrl">
+              <button class="ghostbtn small" id="edTgt" type="button">送球先を置く</button>
+              <button class="ghostbtn small" id="edAddR" type="button">＋ 走者</button>
+              <button class="ghostbtn small" id="edAddB" type="button">＋ 打者走者</button>
+              <button class="ghostbtn small" id="edClrR" type="button">走者を消す</button>
+            </div>
+          </div>
+          <h3>選手ごとの役割と動き方</h3>
+          <ol class="roster" id="edRoster"></ol>
+          <div class="tryctrl">
+            <button class="play" id="edSave" type="button">保存</button>
+            <button class="ghostbtn" id="edClose" type="button">閉じる</button>
+            <button class="ghostbtn danger" id="edDel" type="button">削除</button>
+          </div>
+          <p class="status" id="edMsg"></p>
+        </div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <ol class="roster" id="roster"></ol>
+      <p class="note">カットマン・ベースカバーの分担やけん制のサインはチームによって違います。ここでは少年野球でよく教わる基本形を載せています。</p>
+    </section>
+  </main>
+</div>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const H=[220,380], B1=[269.5,330.5], B2=[220,281], B3=[170.5,330.5], MOUND=[220,333];
+const HOME=[220,397];
+const START={P:[220,333],C:[220,397],'1B':[282,312],'2B':[252,270],SS:[188,270],'3B':[158,312],LF:[125,185],CF:[220,150],RF:[315,185]};
+const META={P:['投','投手',1],C:['捕','捕手',2],'1B':['一','一塁手',3],'2B':['二','二塁手',4],'3B':['三','三塁手',5],SS:['遊','遊撃手',6],LF:['左','左翼手',7],CF:['中','中堅手',8],RF:['右','右翼手',9]};
+const ROLE={
+  field:{name:'打球処理',color:'var(--r-field)',ink:'#fff'},
+  cut:{name:'カットマン',color:'var(--r-cut)',ink:'#1b1b12'},
+  trail:{name:'ダブルカット',color:'var(--r-trail)',ink:'#1b1b12'},
+  cover:{name:'ベースカバー',color:'var(--r-cover)',ink:'#fff'},
+  backup:{name:'バックアップ',color:'var(--r-backup)',ink:'#fff'},
+  throw:{name:'けん制する人',color:'var(--r-field)',ink:'#fff'},
+  charge:{name:'チャージ',color:'var(--r-charge)',ink:'#fff'},
+  decoy:{name:'おとり',color:'var(--r-decoy)',ink:'#1b1b12'},
+  stay:{name:'その場で備える',color:'var(--r-stay)',ink:'#15201A'}
+};
+const ORDER=['field','throw','cut','trail','charge','decoy','cover','backup','stay'];
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const behind=(from,base,d)=>{const dx=base[0]-from[0],dy=base[1]-from[1],l=Math.hypot(dx,dy);return [base[0]+dx/l*d,base[1]+dy/l*d]};
+const TGT={B3:{pt:B3,name:'三塁'},H:{pt:H,name:'本塁'}};
+
+const CALL='捕手の声で最後の判断：「カット！」で止める、「カット・セカンド！」で二塁へ、声がなければそのまま通す（チームの約束に合わせる）。';
+const SC=[];
+
+/* ---------- 長打・走者なし（三塁への中継） ---------- */
+(function(){
+  let b=[50,205];
+  SC.push({group:'long',dir:'レフト線',ball:b,target:'B3',fielder:'LF',cut:'SS',
+    title:'レフト線への長打',summary:'打者走者は三塁を狙います。遊撃手が中継に出て、レフトと三塁を結ぶ一直線上に入ります。',
+    points:['カットマンは両手を挙げ、大きな声で自分の位置を知らせる','二塁手は遊撃手の後ろに入り、ダブルカットの形を作る',CALL],
+    players:{
+      LF:{role:'field',to:b,desc:'打球に回り込んで捕球し、カットマン（遊撃手）の胸へ低く強く返す。'},
+      SS:{role:'cut',to:lerp(b,B3,.42),desc:'レフトと三塁を結ぶ線上へ全力で出る。両手を挙げて「ここ！」と呼ぶ。'},
+      '2B':{role:'trail',to:lerp(b,B3,.58),desc:'遊撃手の後ろ約10mに入る。送球がそれたら拾い、遊撃手に送球先を声で伝える。'},
+      '3B':{role:'cover',to:[168,326],desc:'三塁ベースに入って送球を待つ。カットマンの位置がずれていたら声で直す。'},
+      '1B':{role:'cover',to:[222,284],desc:'二塁手・遊撃手が外へ出たので、打者走者の後を追って二塁ベースに入る。'},
+      C:{role:'cover',to:[220,386],desc:'本塁を空けない。全体を見て「サード！」「カット！」と指示を出す。'},
+      P:{role:'backup',to:behind(b,B3,30),desc:'三塁ベースの後方へ走り、三塁への送球がそれた時に備える。'},
+      CF:{role:'backup',to:[84,180],desc:'左翼手の後ろへ回る。打球がフェンスで跳ねても後ろへ抜かせない。'},
+      RF:{role:'backup',to:[256,288],desc:'二塁ベースの一塁寄り後方へ。中継から二塁への送球がそれた時に備える。'}
+    }});
+  b=[125,140];
+  SC.push({group:'long',dir:'左中間',ball:b,target:'B3',fielder:'LF',cut:'SS',
+    title:'左中間への長打',summary:'近い方の外野手が捕り、もう一人はバックアップ。ここでは左翼手が捕る形です。中継は遊撃手、その後ろに二塁手が入ります。',
+    points:['捕る外野手は「オーライ」、もう一人は「バック！」と声を掛け合う','カットマンは外野手と三塁を結ぶ線上。一直線からずれると送球が遠回りになる',CALL],
+    players:{
+      LF:{role:'field',to:b,desc:'打球を処理し、カットマン（遊撃手）へ素早く返す。'},
+      CF:{role:'backup',to:[112,126],desc:'左翼手が捕ると決まったら後ろへ回ってバックアップ。「バック！」と声を出す。'},
+      SS:{role:'cut',to:lerp(b,B3,.42),desc:'左中間と三塁を結ぶ線上へ出て、両手を挙げて呼ぶ。'},
+      '2B':{role:'trail',to:lerp(b,B3,.58),desc:'遊撃手の後ろに入るダブルカット。送球がそれたらカバーする。'},
+      '3B':{role:'cover',to:[168,326],desc:'三塁ベースに入る。カットマンの位置を「右！」「左！」と声で直す。'},
+      '1B':{role:'cover',to:[222,284],desc:'打者走者の後を追い、空いた二塁ベースに入る。'},
+      C:{role:'cover',to:[220,386],desc:'本塁を守り、送球先の指示を出す。'},
+      P:{role:'backup',to:behind(b,B3,28),desc:'三塁ベースの後方へ走り、三塁への送球のバックアップ。'},
+      RF:{role:'backup',to:[256,288],desc:'二塁ベースの一塁寄り後方へ。二塁への送球に備える。'}
+    }});
+  b=[220,112];
+  SC.push({group:'long',dir:'センター',ball:b,target:'B3',fielder:'CF',cut:'SS',
+    title:'センター後方への長打',summary:'中堅手が処理し、遊撃手が中継。左翼手と右翼手は両側から中堅手をバックアップします。',
+    points:['中継はセンターと三塁を結ぶ線上。二塁ベースの少し左あたりになる','両翼の外野手は打球を追う中堅手の後ろへ回り込む',CALL],
+    players:{
+      CF:{role:'field',to:b,desc:'打球を処理し、カットマン（遊撃手）へ低い送球を返す。'},
+      SS:{role:'cut',to:lerp(b,B3,.42),desc:'センターと三塁を結ぶ線上へ出て、両手を挙げて呼ぶ。'},
+      '2B':{role:'trail',to:lerp(b,B3,.58),desc:'遊撃手の後ろに入るダブルカット。'},
+      '3B':{role:'cover',to:[168,326],desc:'三塁ベースに入り、カットマンの位置を声で合わせる。'},
+      '1B':{role:'cover',to:[222,284],desc:'打者走者の後を追って二塁ベースに入る。'},
+      C:{role:'cover',to:[220,386],desc:'本塁を守り、送球先の指示を出す。'},
+      P:{role:'backup',to:behind(b,B3,28),desc:'三塁ベースの後方へ走り、三塁への送球のバックアップ。'},
+      LF:{role:'backup',to:[194,108],desc:'中堅手の左後ろへ回ってバックアップ。'},
+      RF:{role:'backup',to:[246,108],desc:'中堅手の右後ろへ回ってバックアップ。'}
+    }});
+  b=[315,140];
+  SC.push({group:'long',dir:'右中間',ball:b,target:'B3',fielder:'RF',cut:'2B',
+    title:'右中間への長打',summary:'右側の打球なので二塁手が中継に出て、遊撃手がその後ろに入ります（左側の打球と逆）。ここでは右翼手が捕る形です。',
+    points:['右中間・ライト線は二塁手がカット、左中間・レフト線は遊撃手がカット','外野手は捕ったら一度カットマンを見てから投げる',CALL],
+    players:{
+      RF:{role:'field',to:b,desc:'打球を処理し、カットマン（二塁手）の胸へ返す。'},
+      CF:{role:'backup',to:[332,120],desc:'右翼手の後ろへ回ってバックアップ。'},
+      '2B':{role:'cut',to:lerp(b,B3,.4),desc:'右中間と三塁を結ぶ線上へ出て、両手を挙げて呼ぶ。'},
+      SS:{role:'trail',to:lerp(b,B3,.56),desc:'二塁手の後ろに入るダブルカット。送球がそれたら拾う。'},
+      '1B':{role:'cover',to:[222,284],desc:'打者走者の後を追い、空いた二塁ベースに入る。'},
+      '3B':{role:'cover',to:[168,326],desc:'三塁ベースに入り、カットマンの位置を声で直す。'},
+      C:{role:'cover',to:[220,386],desc:'本塁を守り、送球先の指示を出す。'},
+      P:{role:'backup',to:behind(b,B3,28),desc:'三塁ベースの後方（レフト側ファウルゾーン寄り）へ走り、三塁への送球に備える。'},
+      LF:{role:'backup',to:[165,262],desc:'遊撃手が抜けた二塁と三塁の間の後ろへ前進。二塁への送球がそれた時に備える。'}
+    }});
+  b=[390,205];
+  SC.push({group:'long',dir:'ライト線',ball:b,target:'B3',fielder:'RF',cut:'2B',
+    title:'ライト線への長打',summary:'三塁までいちばん遠い打球です。二塁手が深めに出て中継し、遊撃手がその後ろでつなぎます。',
+    points:['距離が長いので、カットマンは深めに出て外野手の負担を減らす','中継の送球は山なりにせず、ワンバウンドでもよいので低く',CALL],
+    players:{
+      RF:{role:'field',to:b,desc:'フェンス際の打球を処理し、カットマン（二塁手）へ返す。'},
+      CF:{role:'backup',to:[368,180],desc:'右翼手の後ろへ回ってバックアップ。'},
+      '2B':{role:'cut',to:lerp(b,B3,.4),desc:'ライト線と三塁を結ぶ線上へ深めに出て、両手を挙げて呼ぶ。'},
+      SS:{role:'trail',to:lerp(b,B3,.56),desc:'二塁手の後ろに入るダブルカット。'},
+      '1B':{role:'cover',to:[222,284],desc:'打者走者の後を追い、二塁ベースに入る。'},
+      '3B':{role:'cover',to:[168,326],desc:'三塁ベースに入って送球を待つ。'},
+      C:{role:'cover',to:[220,386],desc:'本塁を守り、送球先の指示を出す。'},
+      P:{role:'backup',to:behind(b,B3,28),desc:'三塁ベースの後方へ走り、三塁への送球のバックアップ。'},
+      LF:{role:'backup',to:[165,262],desc:'二塁と三塁の間の後ろへ前進。二塁への送球がそれた時に備える。'}
+    }});
+})();
+
+/* ---------- 単打・走者二塁（本塁への中継） ---------- */
+(function(){
+  let b=[150,215];
+  SC.push({group:'r2',dir:'レフト前',ball:b,target:'H',fielder:'LF',cut:'3B',
+    title:'走者二塁・レフト前ヒット',summary:'二塁走者が本塁を狙います。レフトからのバックホームは三塁手がカットマン。空いた三塁には遊撃手が入ります。',
+    points:['カットマンはマウンドの左あたり、レフトと本塁を結ぶ線上','投手は本塁の後ろへ。マウンドで止まらない',CALL],
+    players:{
+      LF:{role:'field',to:b,desc:'前に出て捕り、本塁へ（カットマンの頭の高さを目安に）低く投げる。'},
+      '3B':{role:'cut',to:lerp(b,H,.68),desc:'レフトと本塁を結ぶ線上、マウンドの左あたりに入る。捕手の声で「カット」か「通す」かを判断。'},
+      SS:{role:'cover',to:[168,326],desc:'三塁手が中継に出たので三塁ベースに入る。'},
+      '2B':{role:'cover',to:[222,284],desc:'二塁ベースに入り、打者走者の進塁に備える。'},
+      '1B':{role:'cover',to:[266,328],desc:'一塁ベースに入り、打者走者のオーバーランを狙う。'},
+      C:{role:'cover',to:[220,386],desc:'本塁でタッチの準備。中継に「カット！」「通せ！」と指示を出す。'},
+      P:{role:'backup',to:behind(b,H,24),desc:'本塁の後ろへ走り、バックホームがそれた時に備える。'},
+      CF:{role:'backup',to:[140,196],desc:'左翼手の後ろへ回ってバックアップ。'},
+      RF:{role:'backup',to:[244,252],desc:'二塁ベースの後方へ寄り、二塁への送球に備える。'}
+    }});
+  b=[220,195];
+  SC.push({group:'r2',dir:'センター前',ball:b,target:'H',fielder:'CF',cut:'1B',
+    title:'走者二塁・センター前ヒット',summary:'センターとライトからのバックホームは一塁手がカットマン。一塁手が出るので、一塁ベースには二塁手が入ります。',
+    points:['カットマンはマウンドの手前、センターと本塁を結ぶ線上','投手は本塁の後ろへ回る。マウンドに残るとカットの邪魔になる',CALL],
+    players:{
+      CF:{role:'field',to:b,desc:'前に出て捕り、本塁へ低く強く投げる。'},
+      '1B':{role:'cut',to:lerp(b,H,.62),desc:'マウンドの手前、センターと本塁を結ぶ線上に入る。捕手の声で判断。'},
+      '2B':{role:'cover',to:[266,328],desc:'一塁手が中継に出たので一塁ベースに入る。'},
+      SS:{role:'cover',to:[220,279],desc:'二塁ベースに入り、打者走者の進塁に備える。'},
+      '3B':{role:'cover',to:[168,326],desc:'三塁ベースに入る。'},
+      C:{role:'cover',to:[220,386],desc:'本塁でタッチの準備。カットマンに指示を出す。'},
+      P:{role:'backup',to:[220,410],desc:'本塁の真後ろへ走り、バックホームのバックアップ。'},
+      LF:{role:'backup',to:[194,180],desc:'中堅手の左後ろへ回ってバックアップ。'},
+      RF:{role:'backup',to:[246,180],desc:'中堅手の右後ろへ回ってバックアップ。'}
+    }});
+  b=[290,215];
+  SC.push({group:'r2',dir:'ライト前',ball:b,target:'H',fielder:'RF',cut:'1B',
+    title:'走者二塁・ライト前ヒット',summary:'ライトからのバックホームも一塁手がカットマン。一塁ベースは二塁手、二塁ベースは遊撃手が埋めます。',
+    points:['カットマンはマウンドの右あたり、ライトと本塁を結ぶ線上','左翼手は三塁の後ろまで来て、三塁への送球に備える',CALL],
+    players:{
+      RF:{role:'field',to:b,desc:'前に出て捕り、本塁へ低く投げる。'},
+      '1B':{role:'cut',to:lerp(b,H,.68),desc:'マウンドの右あたり、ライトと本塁を結ぶ線上に入る。'},
+      '2B':{role:'cover',to:[266,328],desc:'一塁ベースに入る。'},
+      SS:{role:'cover',to:[220,279],desc:'二塁ベースに入る。'},
+      '3B':{role:'cover',to:[168,326],desc:'三塁ベースに入る。'},
+      C:{role:'cover',to:[220,386],desc:'本塁でタッチの準備。カットマンに指示を出す。'},
+      P:{role:'backup',to:behind(b,H,24),desc:'本塁の後ろへ走り、バックホームのバックアップ。'},
+      CF:{role:'backup',to:[300,196],desc:'右翼手の後ろへ回ってバックアップ。'},
+      LF:{role:'backup',to:[136,344],desc:'三塁ベースの後方へ。カットから三塁への送球に備える。'}
+    }});
+})();
+
+/* ---------- 単打・走者一塁（三塁への中継） ---------- */
+(function(){
+  let b=[150,215];
+  SC.push({group:'r1',dir:'レフト前',ball:b,target:'B3',fielder:'LF',cut:'SS',
+    title:'走者一塁・レフト前ヒット',summary:'一塁走者が三塁を狙う場面。三塁への送球は遊撃手がカットマン。投手は三塁の後ろへ回ります。',
+    points:['レフト前は三塁まで近いので、走者が止まりやすい。無理に三塁へ投げず二塁で打者走者を止める判断も大事','カットマンはレフトと三塁を結ぶ線上',CALL],
+    players:{
+      LF:{role:'field',to:b,desc:'前に出て捕り、カットマン（遊撃手）へ素早く返す。'},
+      SS:{role:'cut',to:lerp(b,B3,.55),desc:'レフトと三塁を結ぶ線上に入る。捕手・三塁手の声で判断。'},
+      '2B':{role:'cover',to:[222,284],desc:'二塁ベースに入り、打者走者の進塁に備える。'},
+      '3B':{role:'cover',to:[168,326],desc:'三塁ベースに入って送球を待つ。'},
+      '1B':{role:'cover',to:[266,328],desc:'一塁ベースに入り、打者走者のオーバーランを狙う。'},
+      C:{role:'cover',to:[220,386],desc:'本塁を守り、送球先の指示を出す。'},
+      P:{role:'backup',to:behind(b,B3,28),desc:'三塁ベースの後方へ走り、三塁への送球のバックアップ。'},
+      CF:{role:'backup',to:[140,196],desc:'左翼手の後ろへ回ってバックアップ。'},
+      RF:{role:'backup',to:[248,255],desc:'二塁ベースの後方へ寄り、二塁への送球に備える。'}
+    }});
+  b=[220,195];
+  SC.push({group:'r1',dir:'センター前',ball:b,target:'B3',fielder:'CF',cut:'SS',
+    title:'走者一塁・センター前ヒット',summary:'一塁走者が三塁を狙います。遊撃手がセンターと三塁を結ぶ線上でカット、二塁手は二塁ベースへ。',
+    points:['カットマンはセンターと三塁を結ぶ線上。遊撃手の定位置より少し三塁寄り','投手は三塁の後ろへ。打球を見送ったらすぐ走る',CALL],
+    players:{
+      CF:{role:'field',to:b,desc:'前に出て捕り、カットマン（遊撃手）へ返す。'},
+      SS:{role:'cut',to:lerp(b,B3,.55),desc:'センターと三塁を結ぶ線上に入り、両手を挙げて呼ぶ。'},
+      '2B':{role:'cover',to:[222,284],desc:'二塁ベースに入り、打者走者の進塁に備える。'},
+      '3B':{role:'cover',to:[168,326],desc:'三塁ベースに入って送球を待つ。'},
+      '1B':{role:'cover',to:[266,328],desc:'一塁ベースに入る。'},
+      C:{role:'cover',to:[220,386],desc:'本塁を守り、送球先の指示を出す。'},
+      P:{role:'backup',to:behind(b,B3,28),desc:'三塁ベースの後方へ走り、三塁への送球のバックアップ。'},
+      LF:{role:'backup',to:[194,180],desc:'中堅手の左後ろへ回ってバックアップ。'},
+      RF:{role:'backup',to:[246,180],desc:'中堅手の右後ろへ回ってバックアップ。'}
+    }});
+  b=[290,215];
+  SC.push({group:'r1',dir:'ライト前',ball:b,target:'B3',fielder:'RF',cut:'SS',
+    title:'走者一塁・ライト前ヒット',summary:'一塁走者が三塁を狙う代表的な場面。遊撃手が二塁ベースの近くでカット、三塁の後ろは投手と左翼手の二重のバックアップです。',
+    points:['ライトから三塁は遠い。カットマンは二塁ベースの少しライト寄り、ライトと三塁を結ぶ線上','左翼手は投手よりさらに外側、三塁の後ろの深いところへ',CALL],
+    players:{
+      RF:{role:'field',to:b,desc:'前に出て捕り、カットマン（遊撃手）へ低く返す。'},
+      SS:{role:'cut',to:lerp(b,B3,.38),desc:'ライトと三塁を結ぶ線上、二塁ベースの少しライト寄りに入る。'},
+      '2B':{role:'cover',to:[216,286],desc:'二塁ベースに入り、打者走者の進塁に備える。'},
+      '3B':{role:'cover',to:[168,326],desc:'三塁ベースに入って送球を待つ。'},
+      '1B':{role:'cover',to:[266,328],desc:'一塁ベースに入る。'},
+      C:{role:'cover',to:[220,386],desc:'本塁を守り、送球先の指示を出す。'},
+      P:{role:'backup',to:behind(b,B3,28),desc:'三塁ベースの後方へ走り、三塁への送球のバックアップ。'},
+      LF:{role:'backup',to:[124,356],desc:'投手のさらに外側、三塁の後ろの深いところへ入る。'},
+      CF:{role:'backup',to:[300,196],desc:'右翼手の後ろへ回ってバックアップ。'}
+    }});
+})();
+
+/* ---------- 中継：アニメーション設定を付ける ---------- */
+const C1=[266,328], C2=[221,285], C3=[173,328];
+const R1L=[259,320], R2L=[208,293], R3L=[177,342];
+const BAT=[220,377];
+SC.forEach(s=>{
+  s.cat='relay';
+  const tgt=TGT[s.target].pt, cut=s.players[s.cut].to;
+  s.ballSegs=[{a:H,b:s.ball,t0:0,t1:.25,lift:48},{a:s.ball,b:cut,t0:.58,t1:.76,lift:8,line:1},{a:cut,b:tgt,t0:.78,t1:.95,lift:6,line:1}];
+  s.guide=[s.ball,tgt]; s.guideT=.42; s.ballRest=s.ball;
+  s.phases=[[0,'打球'],[.25,'全員が動く'],[.58,'外野→カットマン'],[.78,'カットマン→'+TGT[s.target].name]];
+  s.toLabel=`送球先：${TGT[s.target].name}　カットマン：${META[s.cut][1]}`;
+  Object.keys(s.players).forEach(k=>{const p=s.players[k];p.t=p.t||(k===s.fielder?[.03,.27]:[.08,.5])});
+  s.key=s.fielder;
+  if(s.group==='long') s.runners=[{lab:'打',from:H,steps:[{path:[B1,B2,lerp(B2,B3,.7)],t:[.04,.98]}]}];
+  if(s.group==='r2') s.runners=[{lab:'走',from:R2L,steps:[{path:[B3,lerp(B3,H,.8)],t:[.04,.98]}]},{lab:'打',from:H,steps:[{path:[B1,[258,318]],t:[.06,.7]}]}];
+  if(s.group==='r1') s.runners=[{lab:'走',from:R1L,steps:[{path:[B2,lerp(B2,B3,.8)],t:[.04,.98]}]},{lab:'打',from:H,steps:[{path:[B1,[258,318]],t:[.06,.7]}]}];
+});
+
+/* ---------- バントシフト ---------- */
+const PH_BUNT=[[0,'投球・バントの構え'],[.12,'バント・チャージ'],[.32,'捕球'],[.42,'送球']];
+const pitchSeg={a:MOUND,b:BAT,t0:.02,t1:.12,lift:5};
+const bunt=(S,t1)=>({a:BAT,b:S,t0:.12,t1:t1||.28,lift:1});
+const BK_LF3={role:'backup',to:[140,346],t:[.1,.55],desc:'三塁ベースの後ろ（ファウルゾーン寄り）へ走り、三塁への送球に備える。'};
+const BK_CF2={role:'backup',to:[222,250],t:[.1,.55],desc:'二塁ベースの後ろへ前進し、二塁への送球がそれた時に備える。'};
+const BK_RF1={role:'backup',to:[302,318],t:[.1,.55],desc:'一塁ベースの後ろ（ファウルゾーン寄り）へ走り、一塁への送球のバックアップ。'};
+const B_CALL='捕手が送球先を指示する。「セカンド！」は確実に間に合う時だけ。迷ったら一塁で1つアウトを取る。';
+(function(){
+  let S=[190,352];
+  SC.push({cat:'bunt',group:'b1',dir:'三塁側',key:'3B',title:'走者一塁・三塁側へのバント',
+    toLabel:'送球先：一塁（打者走者をアウト）',summary:'三塁手がチャージして捕り、一塁へ。三塁ががら空きになるので、捕手が三塁カバーに走ります。',
+    points:['三塁手・一塁手は打者がバントの構えをした瞬間に前へ','二塁手は一塁、遊撃手は二塁へ。内野4か所すべてに誰かが入る',B_CALL],
+    ballSegs:[pitchSeg,bunt(S,.3),{a:S,b:C1,t0:.44,t1:.58,lift:5,line:1}],ballRest:S,guide:[S,C1],guideT:.3,phases:PH_BUNT,
+    runners:[{lab:'走',from:R1L,steps:[{path:[B2],t:[.1,.5]}]},{lab:'打',from:BAT,steps:[{path:[[262,336]],t:[.28,.6]}]}],
+    players:{
+      '3B':{role:'field',to:S,t:[.06,.32],desc:'バントの構えを見たら猛ダッシュで前へ。三塁線のゴロを捕り、一塁へ送球。'},
+      P:{role:'charge',to:[208,348],t:[.1,.32],desc:'投げ終わったらすぐ前へ出る。三塁手が捕るボールは任せて「サード！」と声をかける。'},
+      '1B':{role:'charge',to:[250,350],t:[.05,.3],desc:'一塁線側へチャージ。三塁側に転がったら止まる。一塁ベースは二塁手に任せる。'},
+      '2B':{role:'cover',to:C1,t:[.06,.4],desc:'一塁手が空けた一塁ベースに入り、送球を受けて打者走者をアウトにする。'},
+      SS:{role:'cover',to:C2,t:[.06,.4],desc:'二塁ベースに入る。捕手が「セカンド！」と言えば二塁で封殺を狙う。'},
+      C:{role:'cover',via:[210,366],to:[176,336],t:[.08,.64],desc:'前に出て送球先を指示。三塁手が出て三塁が空いたので、その後三塁ベースへカバーに走る。'},
+      LF:{role:'backup',to:[140,312],t:[.1,.55],desc:'三塁方向へ前進。三塁が空くので、悪送球や走者の三塁進塁に備える。'},
+      CF:BK_CF2, RF:BK_RF1
+    }});
+  S=[220,354];
+  SC.push({cat:'bunt',group:'b1',dir:'投手前',key:'P',title:'走者一塁・投手前へのバント',
+    toLabel:'送球先：二塁（一塁走者を封殺）',summary:'投手が捕り、捕手の指示で二塁へ。三塁手は前に出たあと三塁ベースへ戻ります。',
+    points:['投手は投げ終わりの体勢からすぐ前へ。捕ったら捕手の声を待つ','三塁手は投手が捕ると分かったらすぐ三塁へ戻る（ベースを空けない）',B_CALL],
+    ballSegs:[pitchSeg,bunt(S,.26),{a:S,b:C2,t0:.4,t1:.52,lift:4,line:1}],ballRest:S,guide:[S,C2],guideT:.28,phases:PH_BUNT,
+    runners:[{lab:'走',from:R1L,steps:[{path:[[228,290]],t:[.1,.54]}]},{lab:'打',from:BAT,steps:[{path:[B1],t:[.28,.72]}]}],
+    players:{
+      P:{role:'field',to:S,t:[.1,.3],desc:'投げたらすぐ前へ。捕ったら捕手の声を聞き、二塁が間に合えば二塁、無理なら一塁へ。'},
+      '1B':{role:'charge',to:[248,350],t:[.05,.3],desc:'一塁線側へチャージ。投手が捕ったら一塁ベースは二塁手に任せる。'},
+      '3B':{role:'charge',via:[194,348],to:C3,t:[.05,.62],desc:'前へチャージ。投手が捕ると分かったらすぐ三塁ベースへ戻る。'},
+      '2B':{role:'cover',to:C1,t:[.06,.4],desc:'一塁ベースに入る。二塁が無理な時は一塁でアウトを取る。'},
+      SS:{role:'cover',to:C2,t:[.06,.38],desc:'二塁ベースを踏んで、投手からの送球を胸の前で受ける。'},
+      C:{role:'cover',to:[220,384],t:[.06,.3],desc:'本塁の前に出て、送球先を「セカンド！」「ファースト！」と大きな声で指示する。'},
+      LF:{role:'backup',to:[150,316],t:[.1,.55],desc:'三塁方向へ前進し、三塁への送球や悪送球に備える。'},
+      CF:{role:'backup',to:[222,248],t:[.1,.5],desc:'二塁ベースの後ろへ前進。投手からの送球がそれた時に備える。'},
+      RF:BK_RF1
+    }});
+  S=[252,354];
+  SC.push({cat:'bunt',group:'b1',dir:'一塁側',key:'1B',title:'走者一塁・一塁側へのバント',
+    toLabel:'送球先：一塁',summary:'一塁手がチャージして捕り、一塁ベースに入った二塁手へ。距離が近いので、下から優しくトスします。',
+    points:['一塁手と投手がぶつからないよう「オーライ」の声を必ず出す','近い送球は上から強く投げず、下からトス',B_CALL],
+    ballSegs:[pitchSeg,bunt(S,.28),{a:S,b:C1,t0:.42,t1:.52,lift:2,line:1}],ballRest:S,guide:[S,C1],guideT:.3,phases:PH_BUNT,
+    runners:[{lab:'走',from:R1L,steps:[{path:[B2],t:[.1,.5]}]},{lab:'打',from:BAT,steps:[{path:[[262,336]],t:[.28,.56]}]}],
+    players:{
+      '1B':{role:'field',to:S,t:[.05,.3],desc:'前へチャージして捕球。一塁ベースに入った二塁手へ下からトス。'},
+      P:{role:'charge',to:[236,348],t:[.1,.32],desc:'一塁線側へ出る。一塁手が捕るボールは任せ、声で送球先を手伝う。'},
+      '3B':{role:'charge',via:[194,348],to:C3,t:[.05,.62],desc:'前へチャージ。一塁側に転がったらすぐ三塁ベースへ戻る。'},
+      '2B':{role:'cover',to:C1,t:[.06,.4],desc:'一塁ベースに入り、一塁手からの送球を受ける。'},
+      SS:{role:'cover',to:C2,t:[.06,.4],desc:'二塁ベースに入る。'},
+      C:{role:'cover',to:[222,382],t:[.06,.3],desc:'本塁を空けず、「ファースト！」と指示する。'},
+      LF:{role:'backup',to:[150,316],t:[.1,.55],desc:'三塁方向へ前進し、三塁への悪送球に備える。'},
+      CF:BK_CF2,
+      RF:{role:'backup',to:[304,316],t:[.1,.5],desc:'一塁ベースの後ろへ走る。一塁への送球が近い分、早めに入る。'}
+    }});
+  S=[198,352];
+  const runners12=[{lab:'走',from:R2L,steps:[{path:[[178,326]],t:[.1,.52]}]},{lab:'走',from:R1L,steps:[{path:[B2],t:[.1,.5]}]},{lab:'打',from:BAT,steps:[{path:[B1],t:[.28,.66]}]}];
+  SC.push({cat:'bunt',group:'b12',dir:'基本シフト',key:'P',title:'走者一・二塁・送りバント（基本）',
+    toLabel:'送球先：三塁（二塁走者を封殺）',summary:'三塁で二塁走者をアウトにする形です。三塁手は前に出すぎず、投手が捕れる打球ならベースに戻って送球を受けます。',
+    points:['三塁線へのバントは投手が捕る。三塁手は「ピッチャー！」と声をかけてベースへ','遊撃手は投球前に二塁走者のリードを小さくさせておく',B_CALL],
+    ballSegs:[pitchSeg,bunt(S,.28),{a:S,b:C3,t0:.42,t1:.52,lift:3,line:1}],ballRest:S,guide:[S,C3],guideT:.3,phases:PH_BUNT,runners:runners12,
+    players:{
+      P:{role:'field',to:S,t:[.1,.32],desc:'投げたら三塁線側へ。捕ったら三塁へ送球して二塁走者を封殺。'},
+      '3B':{role:'cover',via:[188,346],to:C3,t:[.04,.4],desc:'数歩前に出て、強いバントなら自分で捕る。投手が捕れる打球ならすぐ三塁ベースへ戻って送球を受ける。'},
+      '1B':{role:'charge',to:[248,350],t:[.05,.3],desc:'一塁線側へチャージ。一塁側の打球は自分が捕る。'},
+      '2B':{role:'cover',to:C1,t:[.06,.4],desc:'一塁ベースに入る。三塁が無理な時は一塁でアウトを取る。'},
+      SS:{role:'cover',to:C2,t:[.02,.3],desc:'投球前は二塁走者のリードを小さくさせ、そのまま二塁ベースに入る。'},
+      C:{role:'cover',to:[220,384],t:[.06,.3],desc:'「サード！」「ファースト！」と送球先を指示する。'},
+      LF:BK_LF3, CF:BK_CF2, RF:BK_RF1
+    }});
+  S=[196,350];
+  SC.push({cat:'bunt',group:'b12',dir:'ブルドッグ',key:'3B',title:'走者一・二塁・ブルドッグ（全員チャージ）',
+    toLabel:'送球先：三塁（二塁走者を封殺）',summary:'サインで投球と同時に三塁手と一塁手が猛チャージし、遊撃手が三塁へ回り込む攻めのシフト。二塁は中堅手が埋めます。',
+    points:['サインで全員が同時に動く。動きが早いので、打者がバスターに切り替えると内野ががら空きになる','投手はけん制で走者のリードを小さくしておく','練習ではまず投手の投げるタイミングに全員の動き出しを合わせる'],
+    ballSegs:[pitchSeg,bunt(S,.26),{a:S,b:C3,t0:.38,t1:.48,lift:3,line:1}],ballRest:S,guide:[S,C3],guideT:.28,phases:PH_BUNT,runners:runners12,
+    players:{
+      '3B':{role:'field',to:S,t:[0,.26],desc:'投球と同時に猛ダッシュ。捕ったら三塁に入った遊撃手へ送球。'},
+      '1B':{role:'charge',to:[250,348],t:[0,.26],desc:'投球と同時に一塁線側へ猛ダッシュ。一塁側の打球は自分が捕って三塁へ。'},
+      P:{role:'charge',to:[220,352],t:[.1,.3],desc:'投げたら真っすぐ前へ。投手前の打球は自分が捕る。'},
+      SS:{role:'cover',to:C3,t:[.02,.38],desc:'投球と同時に三塁ベースへ走る。三塁手からの送球を受けて二塁走者を封殺。'},
+      '2B':{role:'cover',to:C1,t:[.02,.4],desc:'投球と同時に一塁ベースへ。'},
+      CF:{role:'cover',to:[222,272],t:[.04,.5],desc:'遊撃手が三塁へ行き二塁ががら空きになるので、前進して二塁ベース付近に入る。'},
+      C:{role:'cover',to:[220,384],t:[.06,.3],desc:'送球先を指示する。バスターに切り替えられたら大きな声で知らせる。'},
+      LF:{role:'backup',to:[140,346],t:[.04,.5],desc:'三塁ベースの後ろへ走り、三塁への送球に備える。'},
+      RF:BK_RF1
+    }});
+  S=[236,352];
+  SC.push({cat:'bunt',group:'b3',dir:'スクイズ',key:'P',title:'走者三塁・スクイズ',
+    toLabel:'送球先：本塁',summary:'三塁走者が投球と同時にスタートし、打者がバント。投手・一塁手・三塁手がチャージし、捕った人がすぐ本塁へ送ります。',
+    points:['投手はグラブトス（グラブで下からトス）で素早く。素手で拾ってもよい','捕手は本塁を空けない。間に合わないと判断したら「ファースト！」','スクイズを読んだら外す（ウエスト）サインも練習しておく'],
+    ballSegs:[pitchSeg,bunt(S,.24),{a:S,b:[221,377],t0:.34,t1:.42,lift:2,line:1}],ballRest:S,guide:[S,[221,377]],guideT:.26,phases:PH_BUNT,
+    runners:[{lab:'走',from:R3L,steps:[{path:[[213,371]],t:[.02,.44]}]},{lab:'打',from:BAT,steps:[{path:[B1],t:[.26,.66]}]}],
+    players:{
+      P:{role:'field',to:S,t:[.1,.28],desc:'投げたらすぐ前へ。捕ったらグラブトスで捕手へ。'},
+      '1B':{role:'charge',to:[252,348],t:[.04,.28],desc:'前へチャージ。投手が捕ったら一塁ベースは二塁手に任せる。'},
+      '3B':{role:'charge',to:[192,346],t:[.04,.3],desc:'前へチャージ。三塁側の打球なら自分が捕って本塁へ。'},
+      C:{role:'cover',to:[220,382],t:[.04,.2],desc:'本塁の前で構えて三塁走者にタッチ。打球が近ければ自分で捕る。'},
+      '2B':{role:'cover',to:C1,t:[.06,.42],desc:'一塁ベースに入る。本塁が間に合わない時は一塁でアウトを取る。'},
+      SS:{role:'cover',to:C3,t:[.05,.45],desc:'三塁手が前に出たので三塁ベースに入る。'},
+      LF:BK_LF3, CF:BK_CF2, RF:BK_RF1
+    }});
+})();
+
+/* ---------- けん制・ピックオフ ---------- */
+const PH_PP=[[0,'走者がリード'],[.3,'けん制球'],[.46,'タッチ・バックアップ']];
+const PH_PC=[[0,'投球'],[.18,'走者が飛び出す'],[.3,'捕手から送球'],[.44,'タッチ・バックアップ']];
+const st=(k,d)=>({role:'stay',to:START[k],desc:d||'定位置で次のプレーに備える。'});
+(function(){
+  SC.push({cat:'pick',group:'pp',dir:'一塁',key:'1B',title:'投手から一塁へのけん制',
+    toLabel:'けん制：投手 → 一塁手',summary:'一塁走者のリードを小さくする、いちばん基本のけん制です。アウトを取ることより、走者をベースに戻すことが目的。',
+    points:['一塁手のタッチはベースの手前、走者が戻ってくる手の位置へ','右投手は投げる前に軸足をプレートから外す。ボークを取られると走者が進む','右翼手・捕手・二塁手のバックアップで、悪送球でも二塁止まりにする'],
+    ballSegs:[{a:MOUND,b:C1,t0:.32,t1:.44,lift:3,line:1}],ballRest:MOUND,guide:[MOUND,C1],guideT:.2,phases:PH_PP,
+    runners:[{lab:'走',from:B1,steps:[{path:[R1L],t:[.02,.22]},{path:[[268,331]],t:[.33,.46]}]}],
+    players:{
+      P:{role:'throw',to:MOUND,desc:'セットポジションから素早く一塁へ。軸足をプレートから外してから投げる（ボークに注意）。'},
+      '1B':{role:'cover',to:[264,329],t:[0,.16],desc:'ベースについて投手の方を向いて構える。送球を受けたら、走者が戻ってくるベースの手前へ素早くタッチ。'},
+      RF:{role:'backup',to:[306,302],t:[.3,.6],desc:'けん制球と同時に一塁の後ろへ走る。悪送球でも走者を二塁止まりにする。'},
+      C:{role:'backup',to:[262,362],t:[.3,.62],desc:'一塁線のファウルゾーン側へ走り、悪送球のバックアップ。'},
+      '2B':{role:'backup',to:[252,302],t:[.3,.6],desc:'一塁ベースの二塁寄り後方へ寄り、送球がそれた時に備える。'},
+      SS:{role:'cover',to:C2,t:[.3,.6],desc:'二塁ベースに入り、悪送球で走者が二塁へ向かった時に備える。'},
+      '3B':st('3B'), LF:st('LF'), CF:st('CF')
+    }});
+  const run2={lab:'走',from:B2,steps:[{path:[[200,301]],t:[.02,.28]},{path:[[221,284]],t:[.38,.5]}]};
+  SC.push({cat:'pick',group:'pp',dir:'二塁（遊撃手）',key:'SS',title:'二塁けん制（遊撃手が入る）',
+    toLabel:'けん制：投手 → 遊撃手',summary:'サインプレーのけん制です。二塁手がおとりになって走者の目を引き、遊撃手が走者の後ろからベースに入ります。',
+    points:['投手と遊撃手で「何カウントで振り向くか」を決めておく','二塁手が先に動いて走者を戻らせ、走者が安心してリードを広げたところを狙う','中堅手のバックアップが必須。悪送球なら走者は三塁へ行ってしまう'],
+    ballSegs:[{a:MOUND,b:C2,t0:.36,t1:.48,lift:3,line:1}],ballRest:MOUND,guide:[MOUND,C2],guideT:.2,phases:PH_PP,runners:[run2],
+    players:{
+      P:{role:'throw',to:MOUND,desc:'セットに入り、決めたカウント（例：「1・2」）で振り向いて二塁へ。ベースの上、遊撃手の胸へ投げる。'},
+      SS:{role:'cover',to:[218,282],t:[.14,.36],desc:'投手と目が合ったら、走者の後ろ（三塁側）からベースへダッシュ。送球を受けてタッチ。'},
+      '2B':{role:'decoy',via:[234,280],to:[250,272],t:[.02,.34],desc:'先に二塁ベースへ入るふりをして走者を戻らせ、すぐ離れる（おとり）。'},
+      CF:{role:'backup',to:[221,234],t:[.3,.6],desc:'投手が振り向いたら二塁ベースの後ろへ前進。悪送球を止める。'},
+      '3B':{role:'cover',to:[168,322],t:[.3,.6],desc:'三塁ベースに寄る。悪送球で走者が三塁を狙った時に備える。'},
+      '1B':st('1B'), C:st('C','本塁を守る。サインを出して全員のタイミングを合わせる。'), LF:st('LF'), RF:st('RF')
+    }});
+  SC.push({cat:'pick',group:'pp',dir:'二塁（二塁手）',key:'2B',title:'二塁けん制（二塁手が入る）',
+    toLabel:'けん制：投手 → 二塁手',summary:'遊撃手がおとりになり、二塁手が一塁側からベースに入る形。走者は三塁側ばかり気にしているので、逆から入ると気づかれにくい。',
+    points:['遊撃手のおとりは大きく動いて、走者に「もう来ない」と思わせる','投手は振り向く方向（グラブ側か利き手側か）をチームで決めておく','中堅手は毎回二塁の後ろへ。悪送球を止める'],
+    ballSegs:[{a:MOUND,b:C2,t0:.36,t1:.48,lift:3,line:1}],ballRest:MOUND,guide:[MOUND,C2],guideT:.2,phases:PH_PP,runners:[run2],
+    players:{
+      P:{role:'throw',to:MOUND,desc:'決めたカウントで振り向き、二塁ベースの上へ投げる。'},
+      '2B':{role:'cover',to:[223,282],t:[.14,.36],desc:'走者の後ろ（一塁側）からベースへダッシュし、送球を受けてタッチ。'},
+      SS:{role:'decoy',via:[206,282],to:[190,272],t:[.02,.34],desc:'先にベースへ入るふりをして走者を戻らせ、すぐ離れる（おとり）。'},
+      CF:{role:'backup',to:[221,234],t:[.3,.6],desc:'二塁ベースの後ろへ前進し、悪送球を止める。'},
+      '3B':{role:'cover',to:[168,322],t:[.3,.6],desc:'三塁ベースに寄る。悪送球で走者が三塁を狙った時に備える。'},
+      '1B':st('1B'), C:st('C','本塁を守る。サインを出して全員のタイミングを合わせる。'), LF:st('LF'), RF:st('RF')
+    }});
+  const pitch={a:MOUND,b:[220,388],t0:.04,t1:.16,lift:4};
+  SC.push({cat:'pick',group:'pc',dir:'一塁',key:'C',title:'捕手から一塁へのピックオフ',
+    toLabel:'けん制：捕手 → 一塁手',summary:'投球後、大きく飛び出した一塁走者を捕手が刺すプレー。一塁手が走者の後ろからベースへ戻るのがポイントです。',
+    points:['一塁手と捕手でサインを決めておく（例：一塁手が帽子を触ったら投げる）','投手は投げ終わったら一塁側へよけ、送球の通り道をあける','右翼手は毎球一塁の後ろへ。悪送球でも二塁止まりにする'],
+    ballSegs:[pitch,{a:[220,388],b:C1,t0:.3,t1:.42,lift:3,line:1}],ballRest:MOUND,guide:[[220,390],C1],guideT:.2,phases:PH_PC,
+    runners:[{lab:'走',from:R1L,steps:[{path:[[248,310]],t:[.12,.26]},{path:[[268,331]],t:[.31,.44]}]}],
+    players:{
+      C:{role:'throw',to:[220,394],desc:'捕球したらすぐ一塁へ（ひざをついたままでもよい）。一塁手の入るベースの上へ投げる。'},
+      '1B':{role:'cover',to:C1,t:[.14,.32],desc:'投球前は走者の後ろに離れて守り、投球と同時にベースへ戻る。送球を受けてベースの手前でタッチ。'},
+      P:{role:'backup',to:[246,350],t:[.18,.5],desc:'投げ終わったら一塁側へよけて送球の通り道をあけ、一塁線のバックアップへ。'},
+      RF:{role:'backup',to:[306,302],t:[.18,.5],desc:'投球と同時に一塁の後ろへ走る。'},
+      '2B':{role:'backup',to:[254,300],t:[.2,.5],desc:'一塁ベースの二塁寄り後方へ寄り、送球がそれた時に備える。'},
+      SS:{role:'cover',to:C2,t:[.2,.5],desc:'二塁ベースに入る。悪送球で走者が二塁へ向かった時に備える。'},
+      '3B':st('3B'), LF:st('LF'), CF:st('CF')
+    }});
+  SC.push({cat:'pick',group:'pc',dir:'三塁',key:'C',title:'捕手から三塁へのピックオフ',
+    toLabel:'けん制：捕手 → 三塁手',summary:'スクイズや内野ゴロに備えて大きく出た三塁走者を、捕手が刺すプレー。投手は本塁カバーに入ります。',
+    points:['三塁手は投球と同時にベースへ。早く動きすぎると走者に気づかれる','三塁走者はファウルゾーンでリードするので、タッチはベースのファウル側の角へ','左翼手のバックアップがないと、悪送球でそのまま1点'],
+    ballSegs:[pitch,{a:[220,388],b:C3,t0:.3,t1:.42,lift:3,line:1}],ballRest:MOUND,guide:[[220,390],C3],guideT:.2,phases:PH_PC,
+    runners:[{lab:'走',from:R3L,steps:[{path:[[187,350]],t:[.12,.26]},{path:[[171,334]],t:[.31,.44]}]}],
+    players:{
+      C:{role:'throw',to:[220,394],desc:'捕球したら素早く三塁へ。右打者が邪魔なら一歩横にずれて投げる。'},
+      '3B':{role:'cover',to:[169,325],t:[.14,.32],desc:'投球前は離れて守り、投球と同時にベースへ。送球を受けて、走者が戻るファウル側の角でタッチ。'},
+      P:{role:'cover',to:[220,384],t:[.2,.45],desc:'投げ終わったら本塁へ。捕手が三塁へ投げている間、本塁を空けない。'},
+      LF:{role:'backup',to:[130,352],t:[.18,.5],desc:'投球と同時に三塁の後ろ（ファウルゾーン）へ走る。悪送球で走者を還さない。'},
+      SS:{role:'backup',to:[182,300],t:[.2,.5],desc:'三塁ベースの二塁寄り後方へ寄り、悪送球に備える。'},
+      '1B':st('1B'), '2B':st('2B'), CF:st('CF'), RF:st('RF')
+    }});
+})();
+
+const CATS=[
+  {id:'relay',name:'中継・カット',vb:'0 84 440 336',groups:[{id:'long',name:'長打',sub:'走者なし → 三塁'},{id:'r2',name:'単打',sub:'走者二塁 → 本塁'},{id:'r1',name:'単打',sub:'走者一塁 → 三塁'}]},
+  {id:'bunt',name:'バントシフト',vb:'30 140 380 290',groups:[{id:'b1',name:'走者一塁',sub:'送りバント'},{id:'b12',name:'走者一・二塁',sub:'送りバント'},{id:'b3',name:'走者三塁',sub:'スクイズ'}]},
+  {id:'pick',name:'けん制',vb:'30 140 380 290',groups:[{id:'pp',name:'投手から',sub:'一塁・二塁'},{id:'pc',name:'捕手から',sub:'ピックオフ'}]}
+];
+const catState={relay:{group:'long',dir:'右中間'},bunt:{group:'b1',dir:'三塁側'},pick:{group:'pp',dir:'一塁'}};
+
+/* ---------- field drawing ---------- */
+const svg=document.getElementById('field');
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e}
+(function drawField(){
+  el('rect',{x:0,y:84,width:440,height:360,fill:'var(--foul)'});
+  const R=280,c=R/Math.SQRT2;
+  el('path',{d:`M${H} L${220-c},${380-c} A${R} ${R} 0 0 1 ${220+c},${380-c} Z`,fill:'var(--grass)'});
+  for(let r=110;r<280;r+=28){const k=r/Math.SQRT2;el('path',{d:`M${220-k},${380-k} A${r} ${r} 0 0 1 ${220+k},${380-k}`,fill:'none',stroke:'var(--grass2)','stroke-width':14})}
+  el('path',{d:`M${220-c},${380-c} A${R} ${R} 0 0 1 ${220+c},${380-c}`,fill:'none',stroke:'var(--dirt)','stroke-width':7,opacity:.85});
+  el('path',{d:`M220,380 L${220+92},288 A130 130 0 0 0 ${220-92},288 Z`,fill:'var(--dirt)'});
+  el('path',{d:'M220,368 L257,331 L220,294 L183,331 Z',fill:'var(--grass)'});
+  el('circle',{cx:220,cy:380,r:14,fill:'var(--dirt)'});
+  el('circle',{cx:MOUND[0],cy:MOUND[1],r:8,fill:'var(--dirt)',stroke:'var(--dirt-edge)','stroke-width':1});
+  el('rect',{x:216,y:332,width:8,height:2,fill:'var(--chalk)'});
+  el('line',{x1:220,y1:380,x2:220-c,y2:380-c,stroke:'var(--chalk)','stroke-width':1.6});
+  el('line',{x1:220,y1:380,x2:220+c,y2:380-c,stroke:'var(--chalk)','stroke-width':1.6});
+  [B1,B2,B3].forEach(p=>el('rect',{x:p[0]-4,y:p[1]-4,width:8,height:8,fill:'var(--chalk)',transform:`rotate(45 ${p[0]} ${p[1]})`}));
+  el('path',{d:'M215,378 L225,378 L225,382 L220,386 L215,382 Z',fill:'var(--chalk)'});
+})();
+const gGuide=el('g',{}), gTrails=el('g',{}), gThrow=el('g',{}), gAns=el('g',{}), gMag=el('g',{}), gRun=el('g',{'pointer-events':'none'}), gMarks=el('g',{'pointer-events':'none'}), gBall=el('g',{'pointer-events':'none'}), gEdit=el('g',{display:'none'});
+const guide=el('line',{stroke:'var(--chalk)','stroke-width':1.4,'stroke-dasharray':'2 5',opacity:0},gGuide);
+const guideLbl=el('text',{fill:'var(--chalk)','font-size':10,opacity:0,'font-family':'var(--f-body)','font-weight':700},gGuide);
+guideLbl.textContent='送球ライン';
+const throws=[0,1,2].map(()=>el('line',{stroke:'#fff','stroke-width':2.4,'stroke-linecap':'round',opacity:0},gThrow));
+const shadow=el('ellipse',{rx:4,ry:2,fill:'#000',opacity:.3},gBall);
+const ball=el('circle',{r:4.2,fill:'#fff',stroke:'#c0392b','stroke-width':1.2},gBall);
+const ballHit=el('circle',{r:13,fill:'transparent','data-drag':'ball',style:'cursor:grab'},gBall);
+const tgtEl=el('g',{'data-drag':'tgt',style:'cursor:grab'},gEdit);
+el('circle',{r:13,fill:'transparent'},tgtEl);
+el('circle',{r:9,fill:'none',stroke:'#fff','stroke-width':2},tgtEl);
+el('circle',{r:4,fill:'#fff'},tgtEl);
+const runEls=[0,1,2].map((_,i)=>{const g=el('g',{opacity:0,'data-drag':'r:'+i,style:'cursor:grab'},gRun);
+  el('rect',{x:-8.5,y:-8.5,width:17,height:17,rx:5,fill:'#1F2733',stroke:'#fff','stroke-width':1.4},g);
+  const t=el('text',{'text-anchor':'middle','dominant-baseline':'central',y:.5,fill:'#fff','font-size':10,'font-weight':700,'font-family':'var(--f-body)'},g);
+  return {g,t}});
+
+const mags={},trails={},ghosts={};
+Object.keys(START).forEach(k=>{
+  ghosts[k]=el('circle',{r:9,fill:'none',stroke:'var(--chalk)','stroke-width':1.2,'stroke-dasharray':'2 2',opacity:.55},gTrails);
+  trails[k]=el('polyline',{fill:'none','stroke-width':2,'stroke-dasharray':'4 4','stroke-linecap':'round','stroke-linejoin':'round',opacity:.9},gTrails);
+  const g=el('g',{class:'magnet',tabindex:0,role:'button','aria-label':META[k][1],'data-k':k},gMag);
+  const ring=el('circle',{r:18,fill:'none',stroke:'#fff','stroke-width':2.5,opacity:0},g);
+  el('circle',{r:12.5,fill:'#000',opacity:.25,cy:1.8},g);
+  const body=el('circle',{r:12,stroke:'rgba(0,0,0,.35)','stroke-width':1},g);
+  const t=el('text',{'text-anchor':'middle','dominant-baseline':'central',y:.5},g);
+  t.textContent=META[k][0];
+  g.addEventListener('click',()=>select(k));
+  g.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();select(k);return}
+    const mv={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,-5],ArrowDown:[0,5]}[e.key];
+    if(mv&&mode==='try'){e.preventDefault();sel=k;userPos[k]=clampPt([userPos[k][0]+mv[0],userPos[k][1]+mv[1]]);render()}
+    if(mv&&mode==='edit'&&ed&&!previewing){e.preventDefault();sel=k;const c=edGet('p:'+k);edSet('p:'+k,clampPt([c[0]+mv[0],c[1]+mv[1]]));edDirty();render()}
+  });
+  mags[k]={g,ring,body,t};
+});
+
+/* ---------- geometry helpers ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=x=>Math.max(0,Math.min(1,x));
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+function along(pts,u){
+  if(pts.length===1)return pts[0];
+  const L=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(d);tot+=d}
+  if(tot===0)return pts[0];
+  let d=u*tot;for(let i=0;i<L.length;i++){if(d<=L[i]||i===L.length-1)return lerp(pts[i],pts[i+1],L[i]?Math.min(1,d/L[i]):1);d-=L[i]}
+}
+const pStart=(s,k)=>s.players[k].from||START[k];
+function pPts(s,k){const p=s.players[k];return [pStart(s,k)].concat(p.via?[p.via]:[],[p.to])}
+function ppos(s,k,t){const p=s.players[k],[t0,t1]=p.t||[.08,.5];return along(pPts(s,k),ease(clamp((t-t0)/((t1-t0)||1))))}
+function pTrail(s,k,t){const p=s.players[k],[t0,t1]=p.t||[.08,.5],u=ease(clamp((t-t0)/((t1-t0)||1)));const pts=pPts(s,k);
+  if(!p.via)return [pts[0],along(pts,u)];
+  const d1=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]),d2=Math.hypot(pts[2][0]-pts[1][0],pts[2][1]-pts[1][1]);
+  return u*(d1+d2)<=d1?[pts[0],along(pts,u)]:[pts[0],pts[1],along(pts,u)]}
+function rpos(r,t){let cur=r.from;for(const st of r.steps){const [t0,t1]=st.t;if(t<t0)return cur;const pts=[cur].concat(st.path);
+  if(t<t1)return along(pts,ease(clamp((t-t0)/(t1-t0))));cur=st.path[st.path.length-1]}return cur}
+function ballAt(s,t){let prev=s.ballSegs[0].a;
+  for(const g of s.ballSegs){if(t<g.t0)return {p:prev,held:true,lift:0};
+    if(t<=g.t1){const u=ease((t-g.t0)/(g.t1-g.t0));return {p:lerp(g.a,g.b,u),held:false,lift:Math.sin(Math.PI*u)*g.lift}}
+    prev=g.b}
+  return {p:prev,held:true,lift:0}}
+
+/* ---------- state ---------- */
+let cat='relay', group='long', dir='右中間', sel='LF', T=1, playing=false, slow=false, lastTs=0;
+let mode='learn', checked=false, hint=false, drag=null;
+let CUSTOM=[];
+let userPos={}; const resetUser=()=>{const s0=sc();Object.keys(START).forEach(k=>userPos[k]=pStart(s0,k).slice());checked=false};
+const clampPt=p=>[Math.max(12,Math.min(428,p[0])),Math.max(96,Math.min(436,p[1]))];
+const MARK={good:{s:'◎',name:'正解',c:'#3FBF73'},near:{s:'△',name:'おしい',c:'#F4C430'},miss:{s:'✕',name:'ちがう',c:'#E2552F'}};
+function grade(s,k){const a=userPos[k],b=s.players[k].to,d=Math.hypot(a[0]-b[0],a[1]-b[1]);return d<=24?'good':d<=46?'near':'miss'}
+const allSC=()=>SC.concat(CUSTOM);
+function sc(){let s=allSC().find(s=>s.cat===cat&&s.group===group&&s.dir===dir);
+  if(!s){s=SC.find(x=>x.cat===cat&&x.group===group);dir=s.dir}return s}
+resetUser();
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function drawRunners(s,t,atStart){
+  const rs=s.runners||[];
+  runEls.forEach((r,i)=>{const d=rs[i];if(!d){r.g.setAttribute('opacity',0);return}
+    const p=atStart?d.from:rpos(d,t);r.g.setAttribute('opacity',1);r.t.textContent=d.lab;
+    r.g.setAttribute('transform',`translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})`)});
+}
+function setGuide(s,op){
+  if(!s.guide){guide.setAttribute('opacity',0);guideLbl.setAttribute('opacity',0);return}
+  const [a,b]=s.guide;
+  guide.setAttribute('x1',a[0]);guide.setAttribute('y1',a[1]);guide.setAttribute('x2',b[0]);guide.setAttribute('y2',b[1]);guide.setAttribute('opacity',op);
+  const mid=lerp(a,b,.5);guideLbl.setAttribute('x',mid[0]+6);guideLbl.setAttribute('y',mid[1]-6);guideLbl.setAttribute('opacity',Math.hypot(b[0]-a[0],b[1]-a[1])>120?op:0);
+}
+
+function renderTry(){
+  const s=sc();
+  Object.keys(START).forEach(k=>{
+    const p=s.players[k], role=ROLE[p.role], pos=userPos[k], m=mags[k];
+    m.g.setAttribute('transform',`translate(${pos[0].toFixed(1)} ${pos[1].toFixed(1)})`);
+    m.body.setAttribute('fill',checked?role.color:'#F7F8F3'); m.t.setAttribute('fill',checked?role.ink:'#15201A');
+    m.ring.setAttribute('opacity',k===sel?1:0); m.g.setAttribute('opacity',1);
+    const st0=pStart(s,k), moved=Math.hypot(pos[0]-st0[0],pos[1]-st0[1])>3;
+    ghosts[k].setAttribute('cx',st0[0]);ghosts[k].setAttribute('cy',st0[1]);ghosts[k].setAttribute('opacity',moved?.55:0);
+    trails[k].setAttribute('points',`${st0} ${pos}`);
+    trails[k].setAttribute('stroke',checked?role.color:'#F7F8F3');trails[k].setAttribute('stroke-width',k===sel?3:2);
+  });
+  gMag.appendChild(mags[sel].g);
+  setGuide(s,(hint||checked)?.75:0);
+  throws.forEach(l=>l.setAttribute('opacity',0));
+  const br=s.ballRest;ball.setAttribute('cx',br[0]+(cat==='pick'?8:0));ball.setAttribute('cy',br[1]-(cat==='pick'?8:0));gEdit.setAttribute('display','none');
+  shadow.setAttribute('opacity',0);
+  drawRunners(s,0,true);
+  gAns.innerHTML='';gMarks.innerHTML='';
+  if(checked){
+    Object.keys(START).forEach(k=>{
+      const to=s.players[k].to, g=grade(s,k), up=userPos[k];
+      if(g!=='good'){
+        el('line',{x1:up[0],y1:up[1],x2:to[0],y2:to[1],stroke:MARK[g].c,'stroke-width':2,'stroke-dasharray':'3 3'},gAns);
+        el('circle',{cx:to[0],cy:to[1],r:12,fill:'rgba(255,255,255,.18)',stroke:'#fff','stroke-width':1.6,'stroke-dasharray':'3 2'},gAns);
+        const t=el('text',{x:to[0],y:to[1]+.5,'text-anchor':'middle','dominant-baseline':'central',fill:'#fff','font-size':11,'font-family':'var(--f-display)'},gAns);
+        t.textContent=META[k][0];
+      }
+      el('circle',{cx:up[0]+11,cy:up[1]-11,r:7,fill:MARK[g].c,stroke:'#15201A','stroke-width':1},gMarks);
+      const mt=el('text',{x:up[0]+11,y:up[1]-10.5,'text-anchor':'middle','dominant-baseline':'central','font-size':9,'font-weight':700,fill:'#15201A'},gMarks);
+      mt.textContent=MARK[g].s;
+    });
+  }
+  const cnt={good:0,near:0,miss:0};Object.keys(START).forEach(k=>cnt[grade(s,k)]++);
+  const ask=cat==='relay'?'打球が飛んだところを見て':cat==='bunt'?'バントが転がったところを見て':'走者の位置を見て';
+  document.getElementById('score').innerHTML=checked
+    ?`<span class="g">◎ ${cnt.good}人</span>　△ ${cnt.near}人　✕ ${cnt.miss}人　${cnt.good===9?'全員正解！':'白い点線の丸が正しい位置です'}`
+    :`${ask}、9人の磁石をドラッグで動かしてください。動かない選手もいます。`;
+}
+
+function render(){
+  const edit=mode==='edit';
+  gRun.setAttribute('pointer-events',edit&&ed&&!previewing?'auto':'none');
+  gBall.setAttribute('pointer-events',edit&&ed&&!previewing?'auto':'none');
+  if(mode==='try'){renderTry();return}
+  if(edit){if(ed&&!previewing){renderEdit();return} renderLearn(ed?buildCustom(ed):sc(),ed?T:(playing?T:1));return}
+  renderLearn(sc(),T);
+}
+function renderLearn(s,t){
+  gAns.innerHTML='';gMarks.innerHTML='';gEdit.setAttribute('display','none');
+  Object.keys(START).forEach(k=>{
+    const p=s.players[k], role=ROLE[p.role], pos=ppos(s,k,t), m=mags[k];
+    m.g.setAttribute('transform',`translate(${pos[0].toFixed(1)} ${pos[1].toFixed(1)})`);
+    m.body.setAttribute('fill',role.color); m.t.setAttribute('fill',role.ink);
+    m.ring.setAttribute('opacity',k===sel?1:0);
+    m.g.setAttribute('opacity',k!==sel?.85:1);
+    const st0=pStart(s,k);
+    ghosts[k].setAttribute('cx',st0[0]);ghosts[k].setAttribute('cy',st0[1]);
+    const moved=Math.hypot(pos[0]-st0[0],pos[1]-st0[1])>3;
+    ghosts[k].setAttribute('opacity',moved?.55:0);
+    trails[k].setAttribute('points',pTrail(s,k,t).map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' '));
+    trails[k].setAttribute('stroke',role.color); trails[k].setAttribute('stroke-width',k===sel?3.2:2);
+  });
+  gMag.appendChild(mags[sel].g);
+  setGuide(s,clamp((t-(s.guideT||.4))/.12)*.75);
+  drawRunners(s,t,false);
+  const b=ballAt(s,t), ox=b.held?8:0, oy=b.held?-8:0;
+  ball.setAttribute('cx',b.p[0]+ox);ball.setAttribute('cy',b.p[1]-b.lift+oy);
+  shadow.setAttribute('cx',b.p[0]+ox);shadow.setAttribute('cy',b.p[1]+oy+3);shadow.setAttribute('opacity',b.held?0:.3);
+  const lines=s.ballSegs.filter(g=>g.line);
+  throws.forEach((l,i)=>{const g=lines[i];if(!g||t<g.t0){l.setAttribute('opacity',0);return}
+    const e=t<g.t1?lerp(g.a,g.b,ease((t-g.t0)/(g.t1-g.t0))):g.b;
+    l.setAttribute('x1',g.a[0]);l.setAttribute('y1',g.a[1]);l.setAttribute('x2',e[0]);l.setAttribute('y2',e[1]);l.setAttribute('opacity',.9)});
+  let idx=0;s.phases.forEach((ph,i)=>{if(t>=ph[0])idx=i});
+  document.getElementById('phase').innerHTML=s.phases.map((ph,i)=>`<span class="${i===idx?'on':''}">${i+1}. ${ph[1]}</span>`).join('');
+  document.getElementById('scrub').value=Math.round(t*1000);
+}
+
+function badge(k,r){return r?`<span class="badge" style="background:${r.color};color:${r.ink}">${META[k][0]}</span>`
+  :`<span class="badge" style="background:#F7F8F3;color:#15201A;border:1px solid var(--line)">${META[k][0]}</span>`}
+function renderInfo(){
+  const edit=mode==='edit';
+  ['sumCard','legend','roster','callout'].forEach(id=>document.getElementById(id).hidden=edit);
+  document.getElementById('edPanel').hidden=!edit;
+  if(edit){renderEditPanel();return}
+  const s=sc(), C=CATS.find(c=>c.id===cat);
+  document.getElementById('catSeg').innerHTML=CATS.map(c=>`<button type="button" data-c="${c.id}" aria-pressed="${c.id===cat}">${c.name}</button>`).join('');
+  const gs=document.getElementById('groupSeg');
+  gs.style.gridTemplateColumns=`repeat(${C.groups.length},minmax(0,1fr))`;
+  gs.innerHTML=C.groups.map(g=>`<button type="button" data-g="${g.id}" aria-pressed="${g.id===group}"><b>${g.name}</b><small>${g.sub}</small></button>`).join('');
+  const list=allSC().filter(x=>x.cat===cat&&x.group===group);
+  document.getElementById('dirChips').innerHTML=list.map(x=>`<button type="button" class="${x.custom?'eg':''}" data-d="${esc(x.dir)}" aria-pressed="${x.dir===dir}">${esc(x.label||x.dir)}</button>`).join('');
+  const tag=document.getElementById('scTag');tag.textContent=s.custom?'★ イーグルス版':'基本形';tag.className='tag'+(s.custom?' eg':'');
+  const act=document.getElementById('scAction');act.textContent=s.custom?'この作戦を編集する':'この基本形をコピーしてイーグルス版を作る';
+  act.hidden=mode==='try'&&!checked;
+  document.getElementById('field').setAttribute('viewBox',C.vb);
+  document.getElementById('scTitle').textContent=s.title;
+  document.getElementById('scTo').textContent=s.toLabel;
+  document.getElementById('scSummary').textContent=s.summary;
+  document.getElementById('scPoints').innerHTML=s.points.map(p=>`<li>${esc(p)}</li>`).join('');
+  const used=ORDER.filter(r=>Object.values(s.players).some(p=>p.role===r));
+  document.getElementById('legend').innerHTML=used.map(k=>`<span><i class="dot" style="background:${ROLE[k].color}"></i>${ROLE[k].name}</span>`).join('')+
+    '<span><i class="dot sq"></i>走者・打者走者</span><span><i class="dot" style="border:1.5px dashed var(--muted)"></i>元の守備位置</span>';
+  const keys=Object.keys(START).sort((a,b)=>ORDER.indexOf(s.players[a].role)-ORDER.indexOf(s.players[b].role)||META[a][2]-META[b][2]);
+  const hideAns=mode==='try'&&!checked;
+  ['scTo','scSummary','scPoints','legend'].forEach(id=>document.getElementById(id).hidden=hideAns);
+  document.getElementById('roster').innerHTML=(hideAns?Object.keys(START).sort((a,b)=>META[a][2]-META[b][2]):keys).map(k=>{
+    const p=s.players[k],r=ROLE[p.role];
+    if(hideAns){const st0=pStart(s,k),mv=Math.hypot(userPos[k][0]-st0[0],userPos[k][1]-st0[1])>3;
+      return `<li><button type="button" data-k="${k}" aria-current="${k===sel}">${badge(k)}
+      <span><span class="rhead"><span class="rname">${META[k][1]}</span><span class="rnum">(${META[k][2]})</span>
+      <span class="mark" style="color:var(--muted)">${mv?'動かした':'まだ'}</span></span>
+      <p class="rdesc" style="color:var(--muted)">どこへ動く？ 盤の上でドラッグ</p></span></button></li>`}
+    const gm=mode==='try'?MARK[grade(s,k)]:null;
+    return `<li><button type="button" data-k="${k}" aria-current="${k===sel}">${badge(k,r)}
+      <span><span class="rhead"><span class="rname">${META[k][1]}</span><span class="rnum">(${META[k][2]})</span>
+      <span class="pill" style="background:${r.color};color:${r.ink}">${r.name}</span>${gm?`<span class="mark" style="color:${gm.c}">${gm.s} ${gm.name}</span>`:''}</span>
+      <p class="rdesc">${esc(p.desc)||'—'}</p></span></button></li>`}).join('');
+  const p=s.players[sel],r=ROLE[p.role];
+  if(hideAns){document.getElementById('callout').innerHTML=`${badge(sel)}
+    <p><span class="who">${META[sel][1]}</span><br>${esc(s.title)}。この選手はどこへ動く？ 磁石を指でドラッグして置いてください。</p>`;return}
+  document.getElementById('callout').innerHTML=`${badge(sel,r)}<p><span class="who">${META[sel][1]}｜${r.name}</span><br>${esc(p.desc)||'—'}</p>`;
+}
+
+function select(k){sel=k;if(mode==='edit'){document.querySelectorAll('#edRoster .edrow').forEach(r=>r.setAttribute('aria-current',r.dataset.k===k));render();return}renderInfo();render()}
+function changed(){stop();resetUser();sel=sc().key||sel;catState[cat]={group,dir};checkBtn.textContent='答え合わせ';renderInfo();mode==='try'?render():startPlay()}
+document.getElementById('catSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.c===cat)return;
+  cat=b.dataset.c;({group,dir}=catState[cat]);changed()});
+document.getElementById('groupSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  group=b.dataset.g;const dirs=SC.filter(x=>x.cat===cat&&x.group===group).map(x=>x.dir);
+  if(!dirs.includes(dir)){const map={'レフト線':'レフト前','左中間':'レフト前','センター':'センター前','右中間':'ライト前','ライト線':'ライト前','レフト前':'左中間','センター前':'センター','ライト前':'右中間'};dir=dirs.includes(map[dir])?map[dir]:dirs[0]}
+  changed()});
+document.getElementById('dirChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dir=b.dataset.d;changed()});
+document.getElementById('roster').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(b.dataset.k)});
+document.getElementById('scrub').addEventListener('input',e=>{stop();T=e.target.value/1000;render()});
+const playBtn=document.getElementById('playBtn');
+playBtn.addEventListener('click',()=>playing?stop():startPlay());
+const speedBtn=document.getElementById('speedBtn');
+speedBtn.addEventListener('click',()=>{slow=!slow;speedBtn.setAttribute('aria-pressed',slow);speedBtn.textContent=slow?'ふつう':'ゆっくり'});
+
+const checkBtn=document.getElementById('checkBtn');
+function setMode(m){
+  mode=m;stop();restoreRunners();
+  document.querySelectorAll('#modeSeg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));
+  document.getElementById('learnCtrl').hidden=mode!=='learn';
+  document.getElementById('tryCtrl').hidden=mode!=='try';
+  document.getElementById('editCtrl').hidden=mode!=='edit'||!ed;
+  ['catSeg','groupSeg','dirChips'].forEach(id=>document.getElementById(id).hidden=mode==='edit'&&!!ed);
+  document.getElementById('board').classList.toggle('try',mode==='try'||(mode==='edit'&&!!ed));
+  T=1;checkBtn.textContent='答え合わせ';resetUser();renderInfo();render()}
+document.getElementById('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setMode(b.dataset.m)});
+checkBtn.addEventListener('click',()=>{checked=!checked;checkBtn.textContent=checked?'答えを隠す':'答え合わせ';renderInfo();render()});
+const hintBtn=document.getElementById('hintBtn');
+hintBtn.addEventListener('click',()=>{hint=!hint;hintBtn.setAttribute('aria-pressed',hint);render()});
+document.getElementById('resetBtn').addEventListener('click',()=>{resetUser();checkBtn.textContent='答え合わせ';renderInfo();render()});
+function toSvg(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const r=pt.matrixTransform(svg.getScreenCTM().inverse());return [r.x,r.y]}
+let grabOff=[0,0];
+svg.addEventListener('pointerdown',e=>{
+  if(mode==='edit'&&ed&&!previewing){const h=e.target.closest('.magnet,[data-drag]');if(!h)return;
+    const id=h.classList.contains('magnet')?'p:'+h.dataset.k:h.dataset.drag;const cur=edGet(id);if(!cur)return;
+    drag=id;if(id.startsWith('p:'))select(id.slice(2));const p=toSvg(e);grabOff=[cur[0]-p[0],cur[1]-p[1]];
+    try{svg.setPointerCapture(e.pointerId)}catch(_){} e.preventDefault();render();return}
+  if(mode!=='try')return;const g=e.target.closest('.magnet');if(!g)return;
+  const k=g.dataset.k;drag=k;sel=k;const p=toSvg(e);grabOff=[userPos[k][0]-p[0],userPos[k][1]-p[1]];
+  try{svg.setPointerCapture(e.pointerId)}catch(_){} e.preventDefault();render()});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const p=toSvg(e),q=clampPt([p[0]+grabOff[0],p[1]+grabOff[1]]);
+  if(mode==='edit'){edSet(drag,q)}else userPos[drag]=q;render()});
+const endDrag=()=>{if(drag){drag=null;if(mode==='edit'){edDirty();render()}else{renderInfo();render()}}};
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+
+/* ---------- イーグルス版（自由配置）---------- */
+let ed=null, step='to', previewing=false, dbState='loading', delArm=0;
+const edPlay=document.getElementById('edPlay');
+const DEF_BALL={relay:[315,140],bunt:[200,352],pick:MOUND};
+const BASES=[[B1,'一塁'],[B2,'二塁'],[B3,'三塁'],[H,'本塁']];
+const placeName=pt=>{for(const [b,n] of BASES)if(Math.hypot(pt[0]-b[0],pt[1]-b[1])<22)return n;return '指定の位置'};
+const cp=p=>[p[0],p[1]];
+function timing(c,role){
+  if(c==='relay')return role==='field'?[.03,.27]:[.08,.5];
+  if(c==='bunt')return role==='field'?[.08,.32]:role==='charge'?[.05,.3]:[.06,.42];
+  return role==='throw'?[0,.1]:role==='cover'||role==='decoy'?[.1,.34]:[.3,.6];
+}
+function buildCustom(o){
+  const s={custom:true,id:o.id,cat:o.cat,group:o.group,dir:'c:'+(o.id||'draft'),label:'★ '+(o.name||'イーグルス版'),
+    title:o.title||o.name||'イーグルス版',summary:o.summary||'',points:o.points||[],players:{},src:o};
+  const tgt=o.throwTo, b=o.ball;
+  s.toLabel=tgt?'送球先：'+placeName(tgt):'送球先：なし';
+  Object.keys(START).forEach(k=>{const p=o.players[k];s.players[k]={role:p.role,desc:p.desc,from:p.from,to:p.to,t:timing(o.cat,p.role)}});
+  if(o.cat==='relay'){s.ballSegs=[{a:H,b,t0:0,t1:.25,lift:48}];if(tgt)s.ballSegs.push({a:b,b:tgt,t0:.6,t1:.8,lift:6,line:1});
+    s.phases=[[0,'打球'],[.25,'全員が動く']].concat(tgt?[[.6,'送球']]:[]);s.guideT=.42}
+  else if(o.cat==='bunt'){s.ballSegs=[pitchSeg,{a:BAT,b,t0:.12,t1:.28,lift:1}];if(tgt)s.ballSegs.push({a:b,b:tgt,t0:.44,t1:.58,lift:4,line:1});
+    s.phases=PH_BUNT;s.guideT=.3}
+  else{s.ballSegs=tgt?[{a:b,b:tgt,t0:.36,t1:.48,lift:3,line:1}]:[{a:b,b,t0:0,t1:0,lift:0}];s.phases=PH_PP;s.guideT=.2}
+  s.ballRest=b; s.guide=tgt?[b,tgt]:null;
+  s.runners=o.runners.map(r=>({lab:r.lab,from:r.from,steps:[{path:[r.to],t:[.05,.9]}]}));
+  s.key=Object.keys(START).find(k=>['field','throw'].includes(o.players[k].role))||'P';
+  return s;
+}
+const txt=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+const P=v=>v&&typeof v==='object'&&isFinite(v.x)&&isFinite(v.y)?clampPt([+v.x,+v.y]):null;
+function fromDoc(id,d){
+  if(!d||typeof d!=='object')return null;
+  const C=CATS.find(c=>c.id===d.cat);if(!C||!C.groups.some(g=>g.id===d.group))return null;
+  const players={},src=d.players&&typeof d.players==='object'?d.players:{};
+  Object.keys(START).forEach(k=>{const p=src[k]&&typeof src[k]==='object'?src[k]:{};const f=P(p.from)||cp(START[k]);
+    players[k]={role:ROLE[p.role]?p.role:'stay',desc:txt(p.desc,300),from:f,to:P(p.to)||cp(f)}});
+  const runners=(Array.isArray(d.runners)?d.runners:[]).slice(0,3).map(r=>r&&({lab:r.lab==='打'?'打':'走',from:P(r.from),to:P(r.to)})).filter(r=>r&&r.from&&r.to);
+  return {id,cat:d.cat,group:d.group,name:txt(d.name,20),title:txt(d.title,60),summary:txt(d.summary,400),
+    points:(Array.isArray(d.points)?d.points:[]).filter(x=>typeof x==='string').slice(0,8).map(x=>x.slice(0,120)),
+    ball:P(d.ball)||cp(DEF_BALL[d.cat]),throwTo:P(d.throwTo),players,runners,updatedAt:+d.updatedAt||0};
+}
+const XY=p=>({x:Math.round(p[0]*10)/10,y:Math.round(p[1]*10)/10});
+function toDoc(o){const players={};Object.keys(START).forEach(k=>{const p=o.players[k];players[k]={role:p.role,desc:p.desc,from:XY(p.from),to:XY(p.to)}});
+  return {cat:o.cat,group:o.group,name:o.name,title:o.title,summary:o.summary,points:o.points,ball:XY(o.ball),throwTo:o.throwTo?XY(o.throwTo):null,
+    players,runners:o.runners.map(r=>({lab:r.lab,from:XY(r.from),to:XY(r.to)})),updatedAt:Date.now()}}
+const clone=o=>JSON.parse(JSON.stringify(o));
+function blankPlay(c,g){const players={};Object.keys(START).forEach(k=>players[k]={role:'stay',desc:'',from:cp(START[k]),to:cp(START[k])});
+  return {id:null,cat:c,group:g,name:'',title:'',summary:'',points:[],ball:cp(DEF_BALL[c]),throwTo:null,players,runners:[]}}
+function copyPlay(s){
+  if(s.custom){const o=clone(s.src);o.id=null;o.name=(o.name||'').slice(0,16)+'のコピー';return o}
+  const players={};Object.keys(START).forEach(k=>{const p=s.players[k];players[k]={role:p.role,desc:p.desc,from:cp(pStart(s,k)),to:cp(p.to)}});
+  return {id:null,cat:s.cat,group:s.group,name:(s.dir+' イーグルス').slice(0,20),title:s.title+'（イーグルス版）',summary:s.summary,points:s.points.slice(),
+    ball:cp(s.ballRest),throwTo:s.guide?cp(s.guide[1]):null,players,runners:(s.runners||[]).map(r=>({lab:r.lab,from:cp(r.from),to:cp(rpos(r,1))}))}
+}
+function edGet(id){if(!ed)return null;
+  if(id.startsWith('p:'))return ed.players[id.slice(2)][step];
+  if(id==='ball')return ed.ball; if(id==='tgt')return ed.throwTo;
+  if(id.startsWith('r:')){const r=ed.runners[+id.slice(2)];return r?r[step]:null}return null}
+function edSet(id,q){let o=null;
+  if(id.startsWith('p:'))o=ed.players[id.slice(2)]; else if(id.startsWith('r:'))o=ed.runners[+id.slice(2)];
+  if(o){if(step==='from'&&Math.hypot(o.from[0]-o.to[0],o.from[1]-o.to[1])<1)o.to=cp(q);o[step]=cp(q);return}
+  if(id==='ball')ed.ball=cp(q); if(id==='tgt')ed.throwTo=cp(q)}
+let dirty=false;
+function edDirty(){dirty=true;const m=document.getElementById('edMsg');m.textContent='保存していない変更があります';m.className='status'}
+
+function renderEdit(){
+  const o=ed;
+  Object.keys(START).forEach(k=>{
+    const p=o.players[k],role=ROLE[p.role],pos=p[step],m=mags[k];
+    m.g.setAttribute('transform',`translate(${pos[0].toFixed(1)} ${pos[1].toFixed(1)})`);
+    m.body.setAttribute('fill',role.color);m.t.setAttribute('fill',role.ink);
+    m.ring.setAttribute('opacity',k===sel?1:0);m.g.setAttribute('opacity',1);
+    const moved=step==='to'&&Math.hypot(p.to[0]-p.from[0],p.to[1]-p.from[1])>3;
+    ghosts[k].setAttribute('cx',p.from[0]);ghosts[k].setAttribute('cy',p.from[1]);ghosts[k].setAttribute('opacity',moved?.55:0);
+    trails[k].setAttribute('points',moved?`${p.from} ${p.to}`:'');
+    trails[k].setAttribute('stroke',role.color);trails[k].setAttribute('stroke-width',k===sel?3:2);
+  });
+  gMag.appendChild(mags[sel].g);
+  gAns.innerHTML='';gMarks.innerHTML='';throws.forEach(l=>l.setAttribute('opacity',0));
+  ball.setAttribute('cx',o.ball[0]);ball.setAttribute('cy',o.ball[1]);ballHit.setAttribute('cx',o.ball[0]);ballHit.setAttribute('cy',o.ball[1]);
+  shadow.setAttribute('opacity',0);
+  gEdit.setAttribute('display',o.throwTo?'inline':'none');
+  if(o.throwTo)tgtEl.setAttribute('transform',`translate(${o.throwTo[0]} ${o.throwTo[1]})`);
+  setGuide({guide:o.throwTo?[o.ball,o.throwTo]:null},.75);
+  runEls.forEach((r,i)=>{const d=o.runners[i];if(!d){r.g.setAttribute('opacity',0);r.g.setAttribute('display','none');return}
+    r.g.setAttribute('display','inline');const p=d[step];r.g.setAttribute('opacity',1);r.t.textContent=d.lab;
+    r.g.setAttribute('transform',`translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})`)});
+}
+const restoreRunners=()=>runEls.forEach(r=>r.g.setAttribute('display','inline'));
+
+function edStatusText(){
+  const el=document.getElementById('edStatus');
+  const t={loading:['作戦を読み込んでいます…',''],
+    ok:[(lsOK?'作った作戦はこの端末（ブラウザ）に保存されます。':'この端末では保存できない設定です（プライベートブラウズなど）。作って動きを確認することはできます。')+'チーム全員に配るときは「plays.json を書き出す」で保存し、GitHubにアップロードしてください。',lsOK?'':'bad']}[dbState];
+  el.textContent=t[0];el.className='status '+t[1];
+}
+function renderEditPanel(){
+  document.getElementById('edHome').hidden=!!ed;
+  document.getElementById('edForm').hidden=!ed;
+  document.getElementById('editCtrl').hidden=!ed;
+  ['catSeg','groupSeg','dirChips'].forEach(id=>document.getElementById(id).hidden=!!ed);
+  document.getElementById('board').classList.toggle('try',!!ed);
+  if(!ed){
+    edStatusText();
+    document.getElementById('field').setAttribute('viewBox',CATS.find(c=>c.id===cat).vb);
+    const s=sc();document.getElementById('edCopy').textContent=`「${s.custom?s.label:s.title}」をコピーして作る`;
+    const items=CUSTOM.slice().sort((a,b)=>(b.src.updatedAt||0)-(a.src.updatedAt||0));
+    document.getElementById('edList').innerHTML=items.length?items.map(x=>{const C=CATS.find(c=>c.id===x.cat),g=C.groups.find(g=>g.id===x.group);
+      return `<li><span class="nm">${esc(x.label)}<small>${esc(C.name)}｜${esc(g.name)} ${esc(g.sub)}｜${ORIGIN[x.src.origin]||''}</small></span>
+      <button class="ghostbtn small" type="button" data-view="${esc(x.id)}">見る</button><button class="ghostbtn small" type="button" data-edit="${esc(x.id)}">編集</button></li>`}).join('')
+      :`<li><span class="nm" style="font-weight:400;color:var(--muted)">まだありません。上のボタンから最初の作戦を作ってください。</span></li>`;
+    return;
+  }
+  const C=CATS.find(c=>c.id===ed.cat);
+  document.getElementById('field').setAttribute('viewBox',C.vb);
+  document.getElementById('edCat').innerHTML=CATS.map(c=>`<option value="${c.id}" ${c.id===ed.cat?'selected':''}>${c.name}</option>`).join('');
+  document.getElementById('edGroup').innerHTML=C.groups.map(g=>`<option value="${g.id}" ${g.id===ed.group?'selected':''}>${g.name}（${g.sub}）</option>`).join('');
+  document.getElementById('edName').value=ed.name;document.getElementById('edTitle').value=ed.title;
+  document.getElementById('edSummary').value=ed.summary;document.getElementById('edPoints').value=ed.points.join('\n');
+  document.getElementById('edTgt').textContent=ed.throwTo?'送球先を消す':'送球先を置く';
+  document.getElementById('edDel').hidden=!ed.id;
+  document.querySelectorAll('#stepSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===step));
+  const keys=Object.keys(START).sort((a,b)=>META[a][2]-META[b][2]);
+  document.getElementById('edRoster').innerHTML=keys.map(k=>{const p=ed.players[k],r=ROLE[p.role];
+    return `<li class="edrow" data-k="${k}" aria-current="${k===sel}">${badge(k,r)}<div class="f"><div class="top"><b>${META[k][1]}</b>
+      <select id="edRole-${k}" data-role="${k}" aria-label="${META[k][1]}の役割">${ORDER.map(x=>`<option value="${x}" ${x===p.role?'selected':''}>${ROLE[x].name}</option>`).join('')}</select></div>
+      <textarea id="edDesc-${k}" data-desc="${k}" rows="2" maxlength="300" placeholder="動き方・声かけを書く" aria-label="${META[k][1]}の動き方">${esc(p.desc)}</textarea></div></li>`}).join('');
+}
+function openEditor(o){ed=o;step='to';dirty=false;sel=buildCustom(ed).key;delArm=0;
+  const m=document.getElementById('edMsg');m.textContent='';m.className='status';
+  if(mode!=='edit'){setMode('edit')}else{renderInfo();render()}
+  document.getElementById('board').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})}
+function closeEditor(){ed=null;previewing=false;restoreRunners();renderInfo();render()}
+
+document.getElementById('edCopy').addEventListener('click',()=>openEditor(copyPlay(sc())));
+document.getElementById('edBlank').addEventListener('click',()=>openEditor(blankPlay(cat,group)));
+document.getElementById('edList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  const id=b.dataset.edit||b.dataset.view, x=CUSTOM.find(c=>c.id===id);if(!x)return;
+  if(b.dataset.edit)openEditor(clone(x.src));
+  else{cat=x.cat;group=x.group;dir=x.dir;catState[cat]={group,dir};sel=x.key;setMode('learn');startPlay()}});
+document.getElementById('scAction').addEventListener('click',()=>{const s=sc();openEditor(s.custom?clone(s.src):copyPlay(s))});
+document.getElementById('stepSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stop();step=b.dataset.s;
+  document.querySelectorAll('#stepSeg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===step));render()});
+edPlay.addEventListener('click',()=>{if(previewing){stop();return}previewing=true;restoreRunners();edPlay.textContent='■ 確認をやめる';T=0;playing=true;lastTs=0;
+  if(reduce){T=1;render();return}requestAnimationFrame(tick)});
+document.getElementById('edCat').addEventListener('change',e=>{const c=e.target.value;ed.cat=c;ed.group=CATS.find(x=>x.id===c).groups[0].id;
+  if(!ed.throwTo)ed.ball=cp(DEF_BALL[c]);edDirty();renderEditPanel();render()});
+document.getElementById('edGroup').addEventListener('change',e=>{ed.group=e.target.value;edDirty()});
+[['edName','name'],['edTitle','title'],['edSummary','summary']].forEach(([id,f])=>document.getElementById(id).addEventListener('input',e=>{ed[f]=e.target.value;edDirty()}));
+document.getElementById('edPoints').addEventListener('input',e=>{ed.points=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);edDirty()});
+document.getElementById('edRoster').addEventListener('change',e=>{const k=e.target.dataset.role;if(!k)return;ed.players[k].role=e.target.value;edDirty();
+  const row=e.target.closest('.edrow'),r=ROLE[e.target.value],bd=row.querySelector('.badge');bd.style.background=r.color;bd.style.color=r.ink;render()});
+document.getElementById('edRoster').addEventListener('input',e=>{const k=e.target.dataset.desc;if(k){ed.players[k].desc=e.target.value;edDirty()}});
+document.getElementById('edRoster').addEventListener('focusin',e=>{const row=e.target.closest('.edrow');if(row&&row.dataset.k!==sel)select(row.dataset.k)});
+document.getElementById('edRoster').addEventListener('click',e=>{const row=e.target.closest('.edrow');if(row&&row.dataset.k!==sel)select(row.dataset.k)});
+document.getElementById('edTgt').addEventListener('click',()=>{ed.throwTo=ed.throwTo?null:cp(ed.cat==='pick'?B1:B3);edDirty();renderEditPanel();render()});
+const addRunner=lab=>{if(ed.runners.length>=3){const m=document.getElementById('edMsg');m.textContent='走者は3人までです';m.className='status bad';return}
+  const f=lab==='打'?cp(BAT):cp(B1);ed.runners.push({lab,from:f,to:cp(f)});edDirty();render()};
+document.getElementById('edAddR').addEventListener('click',()=>addRunner('走'));
+document.getElementById('edAddB').addEventListener('click',()=>addRunner('打'));
+document.getElementById('edClrR').addEventListener('click',()=>{ed.runners=[];edDirty();render()});
+document.getElementById('edClose').addEventListener('click',()=>{
+  if(dirty&&delArm!==-1){delArm=-1;const m=document.getElementById('edMsg');m.textContent='保存していない変更があります。もう一度「閉じる」で変更を捨てて閉じます。';m.className='status bad';return}
+  closeEditor()});
+const LS_KEY='eagles-plays-v1';
+let TEAM=[], LOCAL={}, lsOK=true;
+function lsRead(){try{const v=JSON.parse(localStorage.getItem(LS_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(_){lsOK=false;return {}}}
+function lsWrite(){try{localStorage.setItem(LS_KEY,JSON.stringify(LOCAL));return true}catch(_){lsOK=false;return false}}
+const validId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,60}$/.test(id);
+function rebuild(){
+  const team={};TEAM.forEach(d=>{team[d.id]=d});
+  let pruned=false;
+  Object.keys(LOCAL).forEach(id=>{const l=LOCAL[id],t=team[id];
+    if(l&&!l.deleted&&t&&(+t.updatedAt||0)>=(+l.updatedAt||0)){delete LOCAL[id];pruned=true}});
+  if(pruned)lsWrite();
+  const map={};
+  Object.values(team).forEach(d=>{map[d.id]={d,origin:'team'}});
+  Object.entries(LOCAL).forEach(([id,l])=>{if(l&&l.deleted)delete map[id];else if(l)map[id]={d:l,origin:team[id]?'changed':'local'}});
+  CUSTOM=Object.entries(map).map(([id,x])=>{const o=fromDoc(id,x.d);if(o)o.origin=x.origin;return o}).filter(Boolean).map(buildCustom);
+  onData();
+}
+const ORIGIN={team:'チーム共有',local:'この端末だけ（未配布）',changed:'この端末で変更（未配布）'};
+
+document.getElementById('edSave').addEventListener('click',()=>{
+  const m=document.getElementById('edMsg');
+  if(!ed.name.trim()){m.textContent='「ボタンに出る名前」を入れてください';m.className='status bad';document.getElementById('edName').focus();return}
+  const id=ed.id||('p'+Date.now().toString(36));
+  LOCAL[id]=toDoc(ed);
+  if(!lsWrite()){delete LOCAL[id];m.textContent='この端末では保存できませんでした（プライベートブラウズでは保存できません）。';m.className='status bad';return}
+  ed.id=id;dirty=false;delArm=0;rebuild();
+  m.innerHTML='この端末に保存しました。 <button class="ghostbtn small" type="button" id="edGo">解説で見る</button>';m.className='status ok';
+  document.getElementById('edDel').hidden=false;
+  document.getElementById('edGo').addEventListener('click',()=>{const id=ed.id;cat=ed.cat;group=ed.group;dir='c:'+id;catState[cat]={group,dir};ed=null;restoreRunners();setMode('learn');startPlay()});
+});
+document.getElementById('edDel').addEventListener('click',()=>{
+  const m=document.getElementById('edMsg'),b=document.getElementById('edDel');
+  if(delArm!==1){delArm=1;b.textContent='本当に削除する';m.textContent='もう一度押すと、この端末からこの作戦が消えます。チーム共有の作戦は、書き出してアップロードし直すと全員の画面から消えます。';m.className='status bad';
+    setTimeout(()=>{if(delArm===1){delArm=0;b.textContent='削除';m.textContent=''}},6000);return}
+  if(TEAM.some(d=>d.id===ed.id))LOCAL[ed.id]={deleted:true,updatedAt:Date.now()};else delete LOCAL[ed.id];
+  lsWrite();b.textContent='削除';rebuild();closeEditor();
+});
+
+function exportJSON(){
+  const plays=CUSTOM.map(s=>Object.assign({id:s.id},toDoc(s.src),{updatedAt:s.src.updatedAt||Date.now()}));
+  return JSON.stringify({version:1,exportedAt:new Date().toISOString(),plays},null,1);
+}
+document.getElementById('edExport').addEventListener('click',()=>{
+  const m=document.getElementById('edIoMsg');
+  try{const blob=new Blob([exportJSON()],{type:'application/json'});const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='plays.json';document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+    m.textContent=`${CUSTOM.length}件の作戦を plays.json に書き出しました。GitHubのリポジトリに上書きでアップロードすると、全員の画面に出ます。`;m.className='status ok'}
+  catch(_){m.textContent='書き出せませんでした。別のブラウザで試してください。';m.className='status bad'}
+});
+document.getElementById('edImport').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0],m=document.getElementById('edIoMsg');if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const j=JSON.parse(r.result);const arr=Array.isArray(j)?j:(j&&Array.isArray(j.plays)?j.plays:null);if(!arr)throw 0;
+      let n=0;arr.forEach(d=>{if(d&&validId(d.id)&&fromDoc(d.id,d)){const c=Object.assign({},d);delete c.id;LOCAL[d.id]=c;n++}});
+      lsWrite();rebuild();m.textContent=`${n}件の作戦をこの端末に読み込みました。`;m.className='status ok'}
+    catch(_){m.textContent='plays.json の形式が読み取れませんでした。';m.className='status bad'}
+    e.target.value=''};
+  r.readAsText(f);
+});
+
+function onData(){
+  if(mode==='edit'){if(!ed)renderEditPanel();return}
+  if(playing)return; renderInfo();render();
+}
+(async()=>{
+  LOCAL=lsRead();
+  try{const r=await fetch('plays.json',{cache:'no-store'});
+    if(r.ok){const j=await r.json();const arr=Array.isArray(j)?j:(j&&Array.isArray(j.plays)?j.plays:[]);TEAM=arr.filter(d=>d&&validId(d.id))}}catch(_){}
+  dbState='ok';rebuild();
+})();
+
+function startPlay(){
+  if(reduce){T=1;render();return}
+  if(T>=1)T=0; playing=true; playBtn.textContent='❚❚ 停止'; lastTs=0; requestAnimationFrame(tick);
+}
+function stop(){playing=false;playBtn.textContent='▶ 再生';if(previewing){previewing=false;edPlay.textContent='▶ 動きを確認';render()}}
+function tick(ts){
+  if(!playing)return;
+  if(lastTs){T+=(ts-lastTs)/(slow?12000:(cat==='relay'?6500:6000));}
+  lastTs=ts;
+  if(T>=1){T=1;render();if(previewing){playing=false;setTimeout(()=>{if(!playing)stop()},900);return}stop();return}
+  render(); requestAnimationFrame(tick);
+}
+renderInfo(); render();
+</script>
+
+</body>
+</html>
