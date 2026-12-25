@@ -429,7 +429,17 @@ const GAME_RECORDS = [
   {opponent:"大阪ニューヤング",player:"山沖",team:"ジュニア",gameType:"公式",date:"2026/12/13",month:12,pa:4,ab:2,h:0,single:0,d2:0,d3:0,hr:0,bb:2,hbp:0,sf:0,sh:0,k:1,rbi:0,r:1},
   {opponent:"大阪ニューヤング",player:"田代",team:"ジュニア",gameType:"公式",date:"2026/12/13",month:12,pa:4,ab:4,h:1,single:1,d2:0,d3:0,hr:0,bb:0,hbp:0,sf:0,sh:0,k:0,rbi:1,r:0},
   {opponent:"大阪ニューヤング",player:"武原",team:"ジュニア",gameType:"公式",date:"2026/12/13",month:12,pa:2,ab:1,h:0,single:0,d2:0,d3:0,hr:0,bb:0,hbp:0,sf:0,sh:1,k:0,rbi:1,r:0},
-  {opponent:"大阪ニューヤング",player:"金沢",team:"ジュニア",gameType:"公式",date:"2026/12/13",month:12,pa:1,ab:0,h:0,single:0,d2:0,d3:0,hr:0,bb:1,hbp:0,sf:0,sh:0,k:0,rbi:0,r:0}
+  {opponent:"大阪ニューヤング",player:"金沢",team:"ジュニア",gameType:"公式",date:"2026/12/13",month:12,pa:1,ab:0,h:0,single:0,d2:0,d3:0,hr:0,bb:1,hbp:0,sf:0,sh:0,k:0,rbi:0,r:0},
+  {opponent:"大阪球道ヤング",player:"三木",team:"ジュニア",gameType:"公式",date:"2026/12/13",month:12,pa:3,ab:3,h:1,single:0,d2:1,d3:0,hr:0,bb:0,hbp:0,sf:0,sh:0,k:0,rbi:1,r:0},
+  {opponent:"大阪球道ヤング",player:"小川",team:"ジュニア",gameType:"公式",date:"2026/12/13",month:12,pa:3,ab:2,h:0,single:0,d2:0,d3:0,hr:0,bb:1,hbp:0,sf:0,sh:0,k:1,rbi:0,r:0},
+  {opponent:"大阪球道ヤング",player:"田之頭",team:"ジュニア",gameType:"公式",date:"2026/12/13",month:12,pa:3,ab:3,h:0,single:0,d2:0,d3:0,hr:0,bb:0,hbp:0,sf:0,sh:0,k:0,rbi:0,r:0},
+  {opponent:"大阪球道ヤング",player:"前田",team:"ジュニア",gameType:"公式",date:"2026/12/13",month:12,pa:3,ab:3,h:0,single:0,d2:0,d3:0,hr:0,bb:0,hbp:0,sf:0,sh:0,k:0,rbi:0,r:0},
+  {opponent:"大阪球道ヤング",player:"清水",team:"ジュニア",gameType:"公式",date:"2026/12/13",month:12,pa:2,ab:2,h:1,single:1,d2:0,d3:0,hr:0,bb:0,hbp:0,sf:0,sh:0,k:1,rbi:0,r:0},
+  {opponent:"大阪球道ヤング",player:"山中",team:"ジュニア",gameType:"公式",date:"2026/12/13",month:12,pa:2,ab:2,h:0,single:0,d2:0,d3:0,hr:0,bb:0,hbp:0,sf:0,sh:0,k:0,rbi:0,r:0},
+  {opponent:"大阪球道ヤング",player:"田代",team:"ジュニア",gameType:"公式",date:"2026/12/13",month:12,pa:2,ab:2,h:0,single:0,d2:0,d3:0,hr:0,bb:0,hbp:0,sf:0,sh:0,k:0,rbi:0,r:0},
+  {opponent:"大阪球道ヤング",player:"山沖",team:"ジュニア",gameType:"公式",date:"2026/12/13",month:12,pa:1,ab:1,h:0,single:0,d2:0,d3:0,hr:0,bb:0,hbp:0,sf:0,sh:0,k:1,rbi:0,r:0},
+  {opponent:"大阪球道ヤング",player:"金沢",team:"ジュニア",gameType:"公式",date:"2026/12/13",month:12,pa:2,ab:2,h:1,single:1,d2:0,d3:0,hr:0,bb:0,hbp:0,sf:0,sh:0,k:0,rbi:0,r:1},
+  {opponent:"大阪球道ヤング",player:"宮下",team:"ジュニア",gameType:"公式",date:"2026/12/13",month:12,pa:1,ab:1,h:0,single:0,d2:0,d3:0,hr:0,bb:0,hbp:0,sf:0,sh:0,k:1,rbi:0,r:0}
 ];
 
 
@@ -1438,7 +1448,8 @@ const SB_LOG = [
   {opponent:"高槻中央ボーイズ ①",player:"山沖",sb:2,cs:0,note:"",gameType:"OP",team:"ジュニア"},
   {opponent:"大阪ニューヤング",player:"清水",sb:2,cs:0,note:"",gameType:"公式",team:"ジュニア"},
   {opponent:"大阪ニューヤング",player:"山沖",sb:1,cs:0,note:"",gameType:"公式",team:"ジュニア"},
-  {opponent:"大阪ニューヤング",player:"田之頭",sb:1,cs:0,note:"",gameType:"公式",team:"ジュニア"}
+  {opponent:"大阪ニューヤング",player:"田之頭",sb:1,cs:0,note:"",gameType:"公式",team:"ジュニア"},
+  {opponent:"大阪球道ヤング",player:"金沢",sb:1,cs:0,note:"",gameType:"公式",team:"ジュニア"}
 ];
 
 // 選手ごとの盗塁集計
@@ -1548,31 +1559,31 @@ const SEASON_STATS = {
 
 // ② 対左右投手別成績
 const VS_LR_STATS = {
-  "三木": {rPA:127,rAB:100,rH:42,rTB:68,rAVG:0.420,rOPS:1.200,lPA:18,lAB:17,lH:7,lTB:9,lAVG:0.412,lOPS:0.974},
+  "三木": {rPA:130,rAB:103,rH:43,rTB:70,rAVG:0.417,rOPS:1.195,lPA:18,lAB:17,lH:7,lTB:9,lAVG:0.412,lOPS:0.974},
   "今村": {rPA:46,rAB:40,rH:11,rTB:12,rAVG:0.275,rOPS:0.656,lPA:10,lAB:7,lH:1,lTB:1,lAVG:0.143,lOPS:0.543},
   "佐渡": {rPA:3,rAB:2,rH:0,rTB:0,rAVG:0.000,rOPS:0.333,lPA:1,lAB:1,lH:1,lTB:1,lAVG:1.000,lOPS:2.000},
-  "前田": {rPA:108,rAB:96,rH:41,rTB:64,rAVG:0.427,rOPS:1.130,lPA:15,lAB:11,lH:3,lTB:7,lAVG:0.273,lOPS:1.103},
+  "前田": {rPA:111,rAB:99,rH:41,rTB:64,rAVG:0.414,rOPS:1.097,lPA:15,lAB:11,lH:3,lTB:7,lAVG:0.273,lOPS:1.103},
   "北室": {rPA:3,rAB:2,rH:0,rTB:0,rAVG:0.000,rOPS:0.333,lPA:0,lAB:0,lH:0,lTB:0,lAVG:0.000,lOPS:0.000},
   "北河": {rPA:3,rAB:3,rH:1,rTB:1,rAVG:0.333,rOPS:0.667,lPA:0,lAB:0,lH:0,lTB:0,lAVG:0.000,lOPS:0.000},
   "安岡": {rPA:15,rAB:13,rH:5,rTB:5,rAVG:0.385,rOPS:0.851,lPA:1,lAB:1,lH:0,lTB:0,lAVG:0.000,lOPS:0.000},
-  "宮下": {rPA:52,rAB:43,rH:16,rTB:19,rAVG:0.372,rOPS:0.873,lPA:8,lAB:5,lH:3,lTB:3,lAVG:0.600,lOPS:1.350},
-  "小川": {rPA:103,rAB:77,rH:19,rTB:22,rAVG:0.247,rOPS:0.711,lPA:12,lAB:12,lH:3,lTB:3,lAVG:0.250,lOPS:0.500},
+  "宮下": {rPA:53,rAB:44,rH:16,rTB:19,rAVG:0.364,rOPS:0.855,lPA:8,lAB:5,lH:3,lTB:3,lAVG:0.600,lOPS:1.350},
+  "小川": {rPA:106,rAB:79,rH:19,rTB:22,rAVG:0.241,rOPS:0.702,lPA:12,lAB:12,lH:3,lTB:3,lAVG:0.250,lOPS:0.500},
   "尾西": {rPA:27,rAB:21,rH:6,rTB:9,rAVG:0.286,rOPS:0.813,lPA:9,lAB:5,lH:1,lTB:1,lAVG:0.200,lOPS:0.756},
-  "山中": {rPA:103,rAB:79,rH:27,rTB:36,rAVG:0.342,rOPS:0.921,lPA:17,lAB:14,lH:7,lTB:8,lAVG:0.500,lOPS:1.160},
-  "山沖": {rPA:90,rAB:73,rH:20,rTB:27,rAVG:0.274,rOPS:0.754,lPA:13,lAB:11,lH:3,lTB:3,lAVG:0.273,lOPS:0.657},
+  "山中": {rPA:105,rAB:81,rH:27,rTB:36,rAVG:0.333,rOPS:0.901,lPA:17,lAB:14,lH:7,lTB:8,lAVG:0.500,lOPS:1.160},
+  "山沖": {rPA:91,rAB:74,rH:20,rTB:27,rAVG:0.270,rOPS:0.744,lPA:13,lAB:11,lH:3,lTB:3,lAVG:0.273,lOPS:0.657},
   "川中": {rPA:10,rAB:9,rH:2,rTB:2,rAVG:0.222,rOPS:0.522,lPA:3,lAB:2,lH:0,lTB:0,lAVG:0.000,lOPS:0.333},
   "櫻谷し": {rPA:1,rAB:1,rH:0,rTB:0,rAVG:0.000,rOPS:0.000,lPA:0,lAB:0,lH:0,lTB:0,lAVG:0.000,lOPS:0.000},
   "武原": {rPA:11,rAB:9,rH:2,rTB:3,rAVG:0.222,rOPS:0.556,lPA:1,lAB:1,lH:0,lTB:0,lAVG:0.000,lOPS:0.000},
-  "清水": {rPA:93,rAB:78,rH:33,rTB:38,rAVG:0.423,rOPS:0.982,lPA:16,lAB:13,lH:3,lTB:3,lAVG:0.231,lOPS:0.516},
-  "田之頭": {rPA:104,rAB:91,rH:45,rTB:67,rAVG:0.495,rOPS:1.275,lPA:14,lAB:13,lH:7,lTB:11,lAVG:0.538,lOPS:1.346},
-  "田代": {rPA:23,rAB:19,rH:6,rTB:6,rAVG:0.316,rOPS:0.751,lPA:0,lAB:0,lH:0,lTB:0,lAVG:0.000,lOPS:0.000},
+  "清水": {rPA:95,rAB:80,rH:34,rTB:39,rAVG:0.425,rOPS:0.982,lPA:16,lAB:13,lH:3,lTB:3,lAVG:0.231,lOPS:0.516},
+  "田之頭": {rPA:107,rAB:94,rH:45,rTB:67,rAVG:0.479,rOPS:1.236,lPA:14,lAB:13,lH:7,lTB:11,lAVG:0.538,lOPS:1.346},
+  "田代": {rPA:25,rAB:21,rH:6,rTB:6,rAVG:0.286,rOPS:0.686,lPA:0,lAB:0,lH:0,lTB:0,lAVG:0.000,lOPS:0.000},
   "田北": {rPA:5,rAB:3,rH:1,rTB:1,rAVG:0.333,rOPS:0.833,lPA:0,lAB:0,lH:0,lTB:0,lAVG:0.000,lOPS:0.000},
   "石原": {rPA:13,rAB:10,rH:4,rTB:6,rAVG:0.400,rOPS:1.138,lPA:1,lAB:0,lH:0,lTB:0,lAVG:0.000,lOPS:1.000},
   "米田": {rPA:3,rAB:3,rH:2,rTB:2,rAVG:0.667,rOPS:1.333,lPA:0,lAB:0,lH:0,lTB:0,lAVG:0.000,lOPS:0.000},
   "花井": {rPA:12,rAB:8,rH:1,rTB:1,rAVG:0.125,rOPS:0.489,lPA:1,lAB:1,lH:0,lTB:0,lAVG:0.000,lOPS:0.000},
   "藤　妹": {rPA:14,rAB:14,rH:4,rTB:5,rAVG:0.286,rOPS:0.643,lPA:1,lAB:1,lH:0,lTB:0,lAVG:0.000,lOPS:0.000},
   "西村": {rPA:32,rAB:27,rH:6,rTB:6,rAVG:0.222,rOPS:0.545,lPA:6,lAB:6,lH:1,lTB:1,lAVG:0.167,lOPS:0.333},
-  "金沢": {rPA:20,rAB:17,rH:5,rTB:5,rAVG:0.294,rOPS:0.694,lPA:2,lAB:2,lH:1,lTB:2,lAVG:0.500,lOPS:1.500},
+  "金沢": {rPA:22,rAB:19,rH:6,rTB:6,rAVG:0.316,rOPS:0.725,lPA:2,lAB:2,lH:1,lTB:2,lAVG:0.500,lOPS:1.500},
 };
 
 // ③ 得点圏（RISP）成績
@@ -1752,20 +1763,20 @@ const RISP_STATS = {...RISP_JR, ...RISP_SJ, ...RISP_REG};
 
 // ④ 打順別チーム成績
 const ORDER_STATS = [
-  {order:1,pa:145,ab:117,h:44,d2:8,d3:6,hr:1,bb:20,hbp:4,k:17,rbi:17,r:31,avg:0.376,obp:0.479,slg:0.573,ops:1.052},
-  {order:2,pa:144,ab:114,h:34,d2:3,d3:3,hr:0,bb:23,hbp:2,k:15,rbi:20,r:43,avg:0.298,obp:0.418,slg:0.377,ops:0.796},
-  {order:3,pa:136,ab:118,h:57,d2:13,d3:10,hr:1,bb:15,hbp:0,k:7,rbi:46,r:43,avg:0.483,obp:0.529,slg:0.788,ops:1.318},
-  {order:4,pa:130,ab:114,h:50,d2:16,d3:0,hr:3,bb:13,hbp:0,k:13,rbi:35,r:34,avg:0.439,obp:0.485,slg:0.658,ops:1.143},
-  {order:5,pa:129,ab:102,h:33,d2:8,d3:0,hr:0,bb:18,hbp:4,k:10,rbi:36,r:17,avg:0.324,obp:0.437,slg:0.402,ops:0.838},
-  {order:6,pa:126,ab:104,h:41,d2:5,d3:1,hr:0,bb:13,hbp:4,k:16,rbi:29,r:17,avg:0.394,obp:0.475,slg:0.462,ops:0.937},
-  {order:7,pa:125,ab:97,h:33,d2:1,d3:0,hr:0,bb:22,hbp:1,k:20,rbi:15,r:17,avg:0.340,obp:0.467,slg:0.351,ops:0.817},
-  {order:8,pa:120,ab:100,h:25,d2:3,d3:2,hr:0,bb:13,hbp:3,k:30,rbi:16,r:18,avg:0.250,obp:0.347,slg:0.320,ops:0.667},
-  {order:9,pa:115,ab:95,h:23,d2:2,d3:0,hr:0,bb:12,hbp:6,k:22,rbi:11,r:17,avg:0.242,obp:0.363,slg:0.263,ops:0.626},
+  {order:1,pa:148,ab:120,h:45,d2:9,d3:6,hr:1,bb:20,hbp:4,k:17,rbi:18,r:31,avg:0.375,obp:0.476,slg:0.575,ops:1.051},
+  {order:2,pa:147,ab:116,h:34,d2:3,d3:3,hr:0,bb:24,hbp:2,k:16,rbi:20,r:43,avg:0.293,obp:0.417,slg:0.371,ops:0.787},
+  {order:3,pa:139,ab:121,h:57,d2:13,d3:10,hr:1,bb:15,hbp:0,k:7,rbi:46,r:43,avg:0.471,obp:0.518,slg:0.769,ops:1.287},
+  {order:4,pa:133,ab:117,h:50,d2:16,d3:0,hr:3,bb:13,hbp:0,k:13,rbi:35,r:34,avg:0.427,obp:0.474,slg:0.641,ops:1.115},
+  {order:5,pa:131,ab:104,h:34,d2:8,d3:0,hr:0,bb:18,hbp:4,k:11,rbi:36,r:17,avg:0.327,obp:0.438,slg:0.404,ops:0.841},
+  {order:6,pa:128,ab:106,h:41,d2:5,d3:1,hr:0,bb:13,hbp:4,k:16,rbi:29,r:17,avg:0.387,obp:0.468,slg:0.453,ops:0.921},
+  {order:7,pa:127,ab:99,h:33,d2:1,d3:0,hr:0,bb:22,hbp:1,k:20,rbi:15,r:17,avg:0.333,obp:0.459,slg:0.343,ops:0.802},
+  {order:8,pa:122,ab:102,h:25,d2:3,d3:2,hr:0,bb:13,hbp:3,k:32,rbi:16,r:18,avg:0.245,obp:0.342,slg:0.314,ops:0.655},
+  {order:9,pa:117,ab:97,h:24,d2:2,d3:0,hr:0,bb:12,hbp:6,k:22,rbi:11,r:18,avg:0.247,obp:0.365,slg:0.268,ops:0.633},
 ];
 
 // チーム全体得点圏・対左右
 const TEAM_RISP = {pa:393,ab:310,h:107,d2:18,d3:8,hr:1,bb:58,hbp:8,sf:7,tb:144,avg:0.345,obp:0.452,slg:0.465,ops:0.916,rbi:133};
-const TEAM_VS = {rPA:1021,rAB:838,rH:299,rTB:405,rAVG:0.357,rOBP:0.449,rSLG:0.483,rOPS:0.932,lPA:149,lAB:123,lH:41,lTB:53,lAVG:0.333,lOBP:0.435,lSLG:0.431,lOPS:0.866};
+const TEAM_VS = {rPA:1043,rAB:859,rH:302,rTB:409,rAVG:0.352,rOBP:0.443,rSLG:0.476,rOPS:0.919,lPA:149,lAB:123,lH:41,lTB:53,lAVG:0.333,lOBP:0.435,lSLG:0.431,lOPS:0.866};
 
 // ═══════════════════════════════════════════════════════════════
 //  投手データ（実データ完全反映）
